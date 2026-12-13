@@ -162,7 +162,7 @@ namespace reSIDfp
  *
  *     Vg = nVddt - sqrt(((nVddt - vi)^2 + (nVddt - Vw)^2)/2)
  */
-class Integrator6581 : public Integrator
+class Integrator6581 final : public Integrator
 {
     friend class State;
 
@@ -208,15 +208,14 @@ private:
     /// last cutoff DAC voltage (to redo nVddt_Vw_2 when Vth moves)
     uint16_t lastVw;
 
-    /// solveVth's effective gate voltage memo: for a given Vw and Vddt it
-    /// depends on Vgdt only, and Vgdt stays in a narrow range while a sound
-    /// plays. Direct-mapped by Vgdt; the key holds a generation that moves
-    /// whenever Vw or Vddt changes, so a hit is always the same arithmetic.
+    /// solveVth's effective gate voltage memo: the value depends on Vw, Vddt
+    /// and Vgdt only (Vgdt stays in a narrow range while a sound plays).
+    /// Direct-mapped by Vgdt and Vw; the key holds Vw, Vgdt and a generation
+    /// that moves whenever Vddt changes, so a hit is always the same arithmetic.
     struct GateMemo { int64_t key; int32_t nVgEff; };
-    static constexpr int GATE_MEMO_SIZE = 4096;
+    static constexpr int GATE_MEMO_SIZE = 16384;    // 256 KB; 4096 hit ~60 %, 16384 ~85 %, 65536 no better
     mutable GateMemo gateMemo[GATE_MEMO_SIZE];
     mutable int64_t gateGen;
-    mutable int32_t gateVw;
     mutable int32_t gateVddt;
 
     FilterModelConfig6581& fmc;
@@ -240,7 +239,6 @@ public:
         lastVw(0),
         gateMemo{},
         gateGen(0),
-        gateVw(-1),
         gateVddt(0),
         fmc(new_fmc) {}
 
@@ -288,7 +286,83 @@ public:
         return v < 500 ? 500 : (v > 3000 ? 3000 : v);
     }
 
-    int32_t solve(int32_t vi) const override;
+    // in the header so the filter's per-cycle code can inline it (2026-12-13)
+    inline int32_t solve(int32_t vi) const override
+    {
+        // Make sure Vgst>0 so we're not in subthreshold mode
+        assert(vx < nVddt);
+
+        // Check that transistor is actually in triode mode
+        // Vds < Vgs - Vth
+        assert(vi < nVddt);
+
+        if (nVthOffset != 0 || slopeMilli != 1000)
+            return solveVth(vi);
+
+        // "Snake" voltages for triode mode calculation.
+        const uint32_t Vgst = nVddt - vx;
+        const uint32_t Vgdt = nVddt - vi;
+
+        const uint32_t Vgst_2 = Vgst * Vgst;
+        const uint32_t Vgdt_2 = Vgdt * Vgdt;
+
+        // "Snake" current, scaled by (1/m)*2^13*m*2^16*m*2^16*2^-15 = m*2^30.
+        // The current factor is taken with 6 more bits (2^19, then >> 6): at
+        // 2^13 it is only ~19 and truncated to an integer, so the snake current
+        // (and with it FilterRange and the snake scale) moved in ~5 % steps.
+        // 2^19 keeps it below 65536 (uint16) even at uCox 40, 330 pF caps and
+        // snake x10 (~29000); the product needs 64 bits (~2^32).
+        const int64_t n_I_snake64 = static_cast<int64_t>(fmc.getNormalizedCurrentFactor<19>(wlSnake))
+            * (static_cast<int32_t>(Vgst_2 - Vgdt_2) >> 15);
+        const int32_t n_I_snake = static_cast<int32_t>(n_I_snake64 >> 6);
+
+        // VCR gate voltage.       // Scaled by m*2^16
+        // Vg = Vddt - sqrt(((Vddt - Vw)^2 + Vgdt^2)/2)
+        const int32_t nVg = static_cast<int32_t>(fmc.getVcr_nVg((nVddt_Vw_2 + (Vgdt_2 >> 1)) >> 16));
+    #ifdef SLOPE_FACTOR
+        const double nVp = static_cast<double>(nVg - nVt) / n; // Pinch-off voltage
+        const int32_t kVgt = static_cast<int32_t>(nVp + 0.5) - nVmin;
+    #else
+        const int32_t kVgt = (nVg - nVt) - nVmin;
+    #endif
+
+        // VCR voltages for EKV model table lookup.
+        const int32_t kVgt_Vs = (kVgt - vx) - INT16_MIN;
+        assert((kVgt_Vs >= 0) && (kVgt_Vs <= UINT16_MAX));
+        const int32_t kVgt_Vd = (kVgt - vi) - INT16_MIN;
+        assert((kVgt_Vd >= 0) && (kVgt_Vd <= UINT16_MAX));
+
+        // VCR current, scaled by m*2^15*2^15 = m*2^30
+        const uint32_t If = static_cast<uint32_t>(fmc.getVcr_n_Ids_term(kVgt_Vs)) << 15;
+        const uint32_t Ir = static_cast<uint32_t>(fmc.getVcr_n_Ids_term(kVgt_Vd)) << 15;
+    #ifdef SLOPE_FACTOR
+        const double iVcr = static_cast<double>(If - Ir);
+        const int32_t n_I_vcr = static_cast<int32_t>(iVcr * n);
+    #else
+        const int32_t n_I_vcr = If - Ir;
+    #endif
+
+    #ifdef SLOPE_FACTOR
+        // estimate new slope factor based on gate voltage
+        constexpr double gamma = 1.0;   // body effect factor
+        constexpr double phi = 0.8;     // bulk Fermi potential
+        const double Vp = nVp / fmc.getN16();
+        n = 1. + (gamma / (2. * std::sqrt(Vp + phi + 4. * fmc.getUt())));
+        assert((n > 1.2) && (n < 1.8));
+    #endif
+
+        // Change in capacitor charge.
+        lastI = n_I_snake + n_I_vcr;
+        vc += charge(n_I_snake + n_I_vcr);
+
+        // vx = g(vc)
+        const int32_t tmp = (vc >> 15) - INT16_MIN;
+        assert(tmp <= UINT16_MAX);
+        vx = fmc.getOpampRev(tmp);
+
+        // Return vo.
+        return vx - (vc >> 14);
+    }
 
 private:
     int32_t solveVth(int32_t vi) const;

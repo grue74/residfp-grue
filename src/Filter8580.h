@@ -296,10 +296,8 @@ protected:
     void restartIntegrators() override { hpIntegrator.restart(); bpIntegrator.restart(); }
 
 
-    int32_t getNormalizedMixerVoice(float v, uint8_t env) const override
-    {
-        return getNormalizedVoice(v, env);
-    }
+    // mixer voice level: Filter::getNormalizedMixerVoice (scale 1, DC Vref:
+    // the same as getNormalizedVoice)
 
 public:
     // hpIntegrator turns Vhp into Vbp (CAP2), bpIntegrator Vbp into Vlp (CAP1)
@@ -310,6 +308,7 @@ public:
         hpIntegrator(*FilterModelConfig8580::getInstance()),
         bpIntegrator(*FilterModelConfig8580::getInstance())
     {
+        integratorType = 2;
         setFilterCurve(0.5);
     }
 

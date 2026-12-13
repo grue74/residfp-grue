@@ -65,6 +65,9 @@ private:
 protected:
     inline double getVoiceDC(uint8_t) const override { return getVref(); }
 
+    /// getVoiceDC for every envelope value (voiceDCTable, mixerVoiceDCTable)
+    double vrefTable[256];
+
 public:
     /**
      * Resonance strength: the resonance ladder gain (1/Q) is divided by it,

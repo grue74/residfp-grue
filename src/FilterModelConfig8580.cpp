@@ -164,6 +164,14 @@ FilterModelConfig8580::FilterModelConfig8580() :
         OPAMP_SIZE
     )
 {
+    // the voice DC (Vref, every envelope value) for the per-cycle code; the
+    // mixer gets a voice at its own level (scale 1)
+    for (int i = 0; i < 256; i++)
+        vrefTable[i] = getVref();
+    voiceDCTable = vrefTable;
+    mixerVoiceDCTable = vrefTable;
+    mixerVoiceScale = 1.f;
+
     // Create lookup tables for gains / summers.
 
     //

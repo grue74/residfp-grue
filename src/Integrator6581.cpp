@@ -27,83 +27,6 @@
 namespace reSIDfp
 {
 
-int32_t Integrator6581::solve(int32_t vi) const
-{
-    // Make sure Vgst>0 so we're not in subthreshold mode
-    assert(vx < nVddt);
-
-    // Check that transistor is actually in triode mode
-    // Vds < Vgs - Vth
-    assert(vi < nVddt);
-
-    if (nVthOffset != 0 || slopeMilli != 1000)
-        return solveVth(vi);
-
-    // "Snake" voltages for triode mode calculation.
-    const uint32_t Vgst = nVddt - vx;
-    const uint32_t Vgdt = nVddt - vi;
-
-    const uint32_t Vgst_2 = Vgst * Vgst;
-    const uint32_t Vgdt_2 = Vgdt * Vgdt;
-
-    // "Snake" current, scaled by (1/m)*2^13*m*2^16*m*2^16*2^-15 = m*2^30.
-    // The current factor is taken with 6 more bits (2^19, then >> 6): at
-    // 2^13 it is only ~19 and truncated to an integer, so the snake current
-    // (and with it FilterRange and the snake scale) moved in ~5 % steps.
-    // 2^19 keeps it below 65536 (uint16) even at uCox 40, 330 pF caps and
-    // snake x10 (~29000); the product needs 64 bits (~2^32).
-    const int64_t n_I_snake64 = static_cast<int64_t>(fmc.getNormalizedCurrentFactor<19>(wlSnake))
-        * (static_cast<int32_t>(Vgst_2 - Vgdt_2) >> 15);
-    const int32_t n_I_snake = static_cast<int32_t>(n_I_snake64 >> 6);
-
-    // VCR gate voltage.       // Scaled by m*2^16
-    // Vg = Vddt - sqrt(((Vddt - Vw)^2 + Vgdt^2)/2)
-    const int32_t nVg = static_cast<int32_t>(fmc.getVcr_nVg((nVddt_Vw_2 + (Vgdt_2 >> 1)) >> 16));
-#ifdef SLOPE_FACTOR
-    const double nVp = static_cast<double>(nVg - nVt) / n; // Pinch-off voltage
-    const int32_t kVgt = static_cast<int32_t>(nVp + 0.5) - nVmin;
-#else
-    const int32_t kVgt = (nVg - nVt) - nVmin;
-#endif
-
-    // VCR voltages for EKV model table lookup.
-    const int32_t kVgt_Vs = (kVgt - vx) - INT16_MIN;
-    assert((kVgt_Vs >= 0) && (kVgt_Vs <= UINT16_MAX));
-    const int32_t kVgt_Vd = (kVgt - vi) - INT16_MIN;
-    assert((kVgt_Vd >= 0) && (kVgt_Vd <= UINT16_MAX));
-
-    // VCR current, scaled by m*2^15*2^15 = m*2^30
-    const uint32_t If = static_cast<uint32_t>(fmc.getVcr_n_Ids_term(kVgt_Vs)) << 15;
-    const uint32_t Ir = static_cast<uint32_t>(fmc.getVcr_n_Ids_term(kVgt_Vd)) << 15;
-#ifdef SLOPE_FACTOR
-    const double iVcr = static_cast<double>(If - Ir);
-    const int32_t n_I_vcr = static_cast<int32_t>(iVcr * n);
-#else
-    const int32_t n_I_vcr = If - Ir;
-#endif
-
-#ifdef SLOPE_FACTOR
-    // estimate new slope factor based on gate voltage
-    constexpr double gamma = 1.0;   // body effect factor
-    constexpr double phi = 0.8;     // bulk Fermi potential
-    const double Vp = nVp / fmc.getN16();
-    n = 1. + (gamma / (2. * std::sqrt(Vp + phi + 4. * fmc.getUt())));
-    assert((n > 1.2) && (n < 1.8));
-#endif
-
-    // Change in capacitor charge.
-    lastI = n_I_snake + n_I_vcr;
-    vc += charge(n_I_snake + n_I_vcr);
-
-    // vx = g(vc)
-    const int32_t tmp = (vc >> 15) - INT16_MIN;
-    assert(tmp <= UINT16_MAX);
-    vx = fmc.getOpampRev(tmp);
-
-    // Return vo.
-    return vx - (vc >> 14);
-}
-
 /*
  * solve() with a threshold voltage offset. nVddt / nVt are moved by the
  * offset; nVddt may be above the 16 bit scale (lower Vth), so the snake is
@@ -123,17 +46,22 @@ int32_t Integrator6581::solveVth(int32_t vi) const
         * ((Vgst_2 - Vgdt_2) >> 15);
     const int32_t n_I_snake = static_cast<int32_t>(n_I_snake64 >> 6);
 
-    if (gateVw != lastVw || gateVddt != Vddt)
+    if (gateVddt != Vddt)
     {
         gateGen++;
-        gateVw = lastVw;
         gateVddt = static_cast<int32_t>(Vddt);
     }
-    // key: generation (>= 1) above Vgdt (< 2^32), never 0 = an empty slot
-    const int64_t gateKey = (gateGen << 32) | static_cast<int64_t>(static_cast<uint32_t>(Vgdt));
-    GateMemo& memo = gateMemo[static_cast<uint32_t>(Vgdt) & (GATE_MEMO_SIZE - 1)];
+    // key: generation (>= 1, bumped when Vddt moves) | Vw | Vgdt (< 2^20), never 0
+    // = an empty slot. The cutoff voltage is in the key (2026-12-13; it used to
+    // empty the memo on every cutoff write): a value comes back when a tune returns
+    // to a cutoff, and the hit rate rises from ~60 to ~85 % on cutoff-sweeping music.
+    const bool memoOk = Vgdt < (1 << 20);
+    const int64_t gateKey = (gateGen << 40) | (static_cast<int64_t>(lastVw) << 20) | Vgdt;
+    const uint32_t slot = (static_cast<uint32_t>(Vgdt)
+        ^ ((static_cast<uint32_t>(lastVw) * 0x9E3779B1u) >> 12)) & (GATE_MEMO_SIZE - 1);
+    GateMemo& memo = gateMemo[slot];
     int32_t nVgEff;
-    if (memo.key == gateKey)
+    if (memoOk && memo.key == gateKey)
     {
         nVgEff = memo.nVgEff;
     }
@@ -159,8 +87,11 @@ int32_t Integrator6581::solveVth(int32_t vi) const
                 - std::sqrt((dVw * dVw + qVgdt * qVgdt) * 0.5);
             nVgEff = static_cast<int32_t>(nVgq + (nVgd - nVgq) * 1000. / slopeMilli + 0.5);
         }
-        memo.key = gateKey;
-        memo.nVgEff = nVgEff;
+        if (memoOk)
+        {
+            memo.key = gateKey;
+            memo.nVgEff = nVgEff;
+        }
     }
     const int32_t kVgt = (nVgEff - nVtShifted) - nVmin;
 

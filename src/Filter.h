@@ -25,6 +25,8 @@
 
 #include "FilterModelConfig.h"
 #include "Integrator.h"
+#include "Integrator6581.h"
+#include "Integrator8580.h"
 #include "Voice.h"
 
 #include "siddefs-fp.h"
@@ -112,8 +114,9 @@ private:
 
     /// op-amp output loading (6581): strength (0 = off) and the tables
     float opampLoad = 0.f;
-    const float* loadInvHead = nullptr;
-    const float* loadGain = nullptr;
+    const float* loadTable = nullptr;    ///< [2 i] 1/(Vddt - vo), [2 i + 1] open-loop gain
+    // (NOT precomputing 1/(Vddt - vo)/(1 + gain): a last-bit float difference grows
+    // through the feedback of the R4AR profiles, up to 591 output steps; 2026-12-13)
     const double* loadK = nullptr;
 
     /// move an op-amp output by the current flowing into it (raw integrator
@@ -122,8 +125,9 @@ private:
     {
         const int idx = v < 0 ? 0 : (v > 65535 ? 65535 : v);
         const float k = opampLoad * static_cast<float>(*loadK);
-        const float dv = k * static_cast<float>(iIn) * loadInvHead[idx]
-            / (1.f + loadGain[idx] * beta);
+        const float* const t = loadTable + 2 * idx;
+        const float dv = k * static_cast<float>(iIn) * t[0]
+            / (1.f + t[1] * beta);
         int32_t r = v + static_cast<int32_t>(dv);
         return r < 0 ? 0 : (r > 65535 ? 65535 : r);
     }
@@ -170,6 +174,10 @@ private:
     uint8_t filt = 0;
 
 protected:
+    /// which integrators the derived filter has (1 = Integrator6581,
+    /// 2 = Integrator8580): clock() calls their solve() directly
+    int integratorType = 0;
+
     /**
      * Update filter cutoff frequency.
      */
@@ -208,7 +216,12 @@ protected:
         return m_fmc.getNormalizedVoice(v, env);
     }
 
-    virtual int32_t getNormalizedMixerVoice(float v, uint8_t env) const = 0;
+    /// an unfiltered voice at the mixer: 6581 scaled by VF_TR_RATIO, with the
+    /// mixer DC; 8580 like a filter input (no virtual call: 2026-12-13)
+    inline int32_t getNormalizedMixerVoice(float v, uint8_t env) const
+    {
+        return m_fmc.getNormalizedMixerVoiceDC(v * m_fmc.getMixerVoiceScale(), env);
+    }
 
     /// summer table index with the input spread taken into account
     int32_t spreadSummerIndex(const int32_t* in, int n, int32_t sum) const;
@@ -237,10 +250,9 @@ public:
         leakK = 0.;     // the envelope DAC may have changed
     }
 
-    void setOpampLoad(double strength, const float* invHead, const float* gain, const double* k)
+    void setOpampLoad(double strength, const float* table, const double* k)
     {
-        loadInvHead = invHead;
-        loadGain = gain;
+        loadTable = table;
         loadK = k;
         opampLoad = static_cast<float>(strength < 0. ? 0. : (strength > 8. ? 8. : strength));
     }
@@ -281,6 +293,10 @@ public:
      * @return filtered output, unsigned 16 bit
      */
     uint16_t clock(Voice& voice1, Voice& voice2, Voice& voice3);
+
+    /// clock() for one integrator type: direct (inlinable) solve() calls
+    template<class I>
+    uint16_t clockWith(Voice& voice1, Voice& voice2, Voice& voice3);
 
     /**
      * Enable filter.
@@ -339,9 +355,53 @@ public:
 namespace reSIDfp
 {
 
+// the input spread corrections run every cycle: inline with clock (2026-12-13; were in Filter.cpp)
+RESIDFP_INLINE
+int32_t Filter::spreadSummerIndex(const int32_t* in, int n, int32_t sum) const
+{
+    return spreadIndex(in, n, sum, summerSpread);
+}
+
+RESIDFP_INLINE
+int32_t Filter::spreadIndex(const int32_t* in, int n, int32_t sum, double strength) const
+{
+    // The table for n inputs is indexed by n * (average input). Find the
+    // effective input vi' with n (b - vi')^2 = sum (b - v_k)^2, i.e.
+    // (b - vi')^2 = (b - avg)^2 + spread / n, spread = sum (v_k - avg)^2.
+    // 1/n from a table instead of two divisions (2026-12-13: shorter chain;
+    // the result can differ in the last bit of a double, not in the index)
+    static constexpr double RCP[8] = { 0., 1., 1. / 2, 1. / 3, 1. / 4, 1. / 5, 1. / 6, 1. / 7 };
+    const double r = RCP[n];
+    const double avg = static_cast<double>(sum) * r;
+    double spread = 0.;
+    for (int k = 0; k < n; k++)
+    {
+        const double d = in[k] - avg;
+        spread += d * d;
+    }
+    const double b_avg = nVddt - avg;
+    const double eff = nVddt - std::sqrt(b_avg * b_avg + strength * spread * r);
+    int32_t idx = static_cast<int32_t>(eff * n + 0.5);
+    const int32_t top = (n << 16) - 1;
+    if (idx < 0) idx = 0;
+    if (idx > top) idx = top;
+    return idx;
+}
+
 RESIDFP_INLINE
 uint16_t Filter::clock(Voice& voice1, Voice& voice2, Voice& voice3)
 {
+    return integratorType == 1 ? clockWith<Integrator6581>(voice1, voice2, voice3)
+                               : clockWith<Integrator8580>(voice1, voice2, voice3);
+}
+
+template<class I>
+RESIDFP_INLINE
+uint16_t Filter::clockWith(Voice& voice1, Voice& voice2, Voice& voice3)
+{
+    const I& hpI = static_cast<const I&>(m_hpIntegrator);
+    const I& bpI = static_cast<const I&>(m_bpIntegrator);
+
     // Waveform outputs
     const float wav1 = voice1.output();
     const float wav2 = voice2.output();
@@ -380,17 +440,17 @@ uint16_t Filter::clock(Voice& voice1, Voice& voice2, Voice& voice3)
         // summer output sources the HP->BP integrator's current; feedback
         // fraction 1/(1 + inputs) (all summer "resistors" about equal)
         const int nin = 2 + filt1 + filt2 + filt3 + filtE;
-        Vhp = loaded(Vhp, -m_hpIntegrator.getLastCurrent(), 1.f / (1 + nin));
-        Vbp = m_hpIntegrator.solve(Vhp);
+        Vhp = loaded(Vhp, -hpI.getLastCurrent(), 1.f / (1 + nin));
+        Vbp = hpI.solve(Vhp);
         // BP op-amp: sinks its own capacitor current, sources the next VCR's
-        Vbp = loaded(Vbp, m_hpIntegrator.getLastCurrent() - m_bpIntegrator.getLastCurrent(), 1.f);
-        Vlp = m_bpIntegrator.solve(Vbp);
-        Vlp = loaded(Vlp, m_bpIntegrator.getLastCurrent(), 1.f);
+        Vbp = loaded(Vbp, hpI.getLastCurrent() - bpI.getLastCurrent(), 1.f);
+        Vlp = bpI.solve(Vbp);
+        Vlp = loaded(Vlp, bpI.getLastCurrent(), 1.f);
     }
     else
     {
-        Vbp = m_hpIntegrator.solve(Vhp);
-        Vlp = m_bpIntegrator.solve(Vbp);
+        Vbp = hpI.solve(Vhp);
+        Vlp = bpI.solve(Vbp);
     }
 
     int32_t Vfilt = 0;

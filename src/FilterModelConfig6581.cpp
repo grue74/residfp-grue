@@ -218,12 +218,17 @@ FilterModelConfig6581::FilterModelConfig6581() :
     volumeDiv(12.0),
     followerKR(0.0),
     followerGamma(0.0),
-    loadInvHead(1 << 16),
-    loadGain(1 << 16),
+    loadTable(2 << 16),
     loadK(0.0),
     opampPoints(std::begin(opamp_voltage), std::end(opamp_voltage)),
     m_capsType(CAPS470)
 {
+    // the per-cycle code reads the voice DC tables directly (buildVoiceDC
+    // fills them) and scales a mixer voice by VF_TR_RATIO
+    voiceDCTable = voiceDC;
+    mixerVoiceDCTable = voiceDCMixer;
+    mixerVoiceScale = static_cast<float>(VF_TR_RATIO);
+
     updateParams();
 
     dac.kinkedDac(MOS6581);
@@ -378,7 +383,7 @@ void FilterModelConfig6581::buildLoadTables()
         const double vo = vmin + i / N16;
         double head = Vddt - vo;
         if (head < 0.25) head = 0.25;
-        loadInvHead[i] = static_cast<float>(1. / head);
+        loadTable[2 * i] = static_cast<float>(1. / head);
         // the curve falls: find vx with f(vx) = vo
         double lo = x0, hi = x1;
         for (int it = 0; it < 40; it++)
@@ -386,7 +391,7 @@ void FilterModelConfig6581::buildLoadTables()
             const double m = 0.5 * (lo + hi);
             if (curve.evaluate(m).x > vo) lo = m; else hi = m;
         }
-        loadGain[i] = static_cast<float>(std::fabs(curve.evaluate(0.5 * (lo + hi)).y));
+        loadTable[2 * i + 1] = static_cast<float>(std::fabs(curve.evaluate(0.5 * (lo + hi)).y));
     }
 }
 

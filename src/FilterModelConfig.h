@@ -88,6 +88,14 @@ protected:
     const double voice_voltage_range_nominal;
     double voice_voltage_range;
 
+    /// Per-envelope voice DC, for the voice (filter input) and for an
+    /// unfiltered voice at the mixer, and the mixer's voice scale. The chip
+    /// configs set them (the same values as getVoiceDC / getMixerVoiceDC):
+    /// the per-cycle code reads them without a virtual call (2026-12-13).
+    const double* voiceDCTable = nullptr;
+    const double* mixerVoiceDCTable = nullptr;
+    float mixerVoiceScale = 1.f;
+
     /// Current factor coefficient for op-amp integrators.
     double currFactorCoeff;
 
@@ -108,7 +116,7 @@ private:
 
     inline double getVoiceVoltage(float value, uint8_t env) const
     {
-        return value * voice_voltage_range + getVoiceDC(env);
+        return value * voice_voltage_range + voiceDCTable[env];
     }
 
 protected:
@@ -259,6 +267,9 @@ public:
     uint16_t* getSummer() const { return summer; }
     uint16_t* getMixer() const { return mixer; }
 
+    /// the mixer's voice scale (6581 VF_TR_RATIO, 8580 1)
+    inline float getMixerVoiceScale() const { return mixerVoiceScale; }
+
     inline uint16_t getOpampRev(int i) const { return opamp_rev[i]; }
     inline double getVddt() const { return Vddt; }
     /// Vddt in the normalized 16 bit voltage scale (summer spread correction)
@@ -286,7 +297,7 @@ public:
     /// a voice at the mixer (its own DC, getMixerVoiceDC)
     inline int32_t getNormalizedMixerVoiceDC(float value, uint8_t env) const
     {
-        double v = value * voice_voltage_range + getMixerVoiceDC(env);
+        double v = value * voice_voltage_range + mixerVoiceDCTable[env];
         if (v < vmin) v = vmin;
         if (v > vmax) v = vmax;
         return static_cast<int32_t>(getNormalizedValue(v));

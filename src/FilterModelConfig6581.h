@@ -106,8 +106,9 @@ private:
     /// (1/V) and the open-loop gain magnitude |dvo/dvx| of the op-amp curve
     /// in use; loadK converts an integrator current (raw units) times
     /// 1/(Vddt - vo) into a normalized voltage (load transistor W/L 2.16).
-    std::vector<float> loadInvHead;
-    std::vector<float> loadGain;
+    /// One table, the two values side by side (index 2 i, 2 i + 1): one
+    /// cache line per lookup in the per-cycle code (2026-12-13).
+    std::vector<float> loadTable;
     double loadK;
     void buildLoadTables();
 
@@ -224,8 +225,8 @@ public:
      */
     void setOutputStage(double volumeDiv, double kR, double gamma);
 
-    const float* getLoadInvHead() const { return loadInvHead.data(); }
-    const float* getLoadGain() const { return loadGain.data(); }
+    /// [2 i] = 1/(Vddt - vo), [2 i + 1] = open-loop gain magnitude
+    const float* getLoadTable() const { return loadTable.data(); }
     const double* getLoadK() const { return &loadK; }
 
     /**

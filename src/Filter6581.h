@@ -363,14 +363,9 @@ protected:
     void restartIntegrators() override { hpIntegrator.restart(); bpIntegrator.restart(); }
 
 
-    /*
-     * The filter input resistors on the 6581 are slightly bigger than the voice ones,
-     * scale the values accordingly.
-     */
-    int32_t getNormalizedMixerVoice(float v, uint8_t env) const override
-    {
-        return getNormalizedMixerVoiceDC(v * static_cast<float>(FilterModelConfig6581::VF_TR_RATIO), env);
-    }
+    // The filter input resistors on the 6581 are slightly bigger than the voice
+    // ones: the mixer voice scale (VF_TR_RATIO) is in FilterModelConfig6581
+    // (mixerVoiceScale), used by Filter::getNormalizedMixerVoice.
 
 public:
     // hpIntegrator turns Vhp into Vbp (CAP2), bpIntegrator Vbp into Vlp (CAP1)
@@ -395,7 +390,7 @@ public:
     /// op-amp output loading strength (1 = die estimate, 0 = off)
     void setOpampLoad(double strength)
     {
-        Filter::setOpampLoad(strength, fmc6581.getLoadInvHead(), fmc6581.getLoadGain(),
+        Filter::setOpampLoad(strength, fmc6581.getLoadTable(),
                              fmc6581.getLoadK());
     }
 
@@ -406,7 +401,9 @@ public:
         hpIntegrator(config),
         bpIntegrator(config),
         f0_dac(config.getDAC(0.5))
-    {}
+    {
+        integratorType = 1;
+    }
 
     ~Filter6581() override;
 
