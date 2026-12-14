@@ -85,6 +85,15 @@ constexpr double resGain[16] =
       ((1.4*4.7)/(1.4+4.7))/2.8, // (Rf|R3)/RC   0.385246
 };
 
+/**
+ * Resonance strength of the real 8580s (reSIDfp-grue, 2026-12-14): the
+ * resistor ratios above give a resonance about 5 % too strong. Measured on
+ * chips 15, 16 and 23 (U64 lab recordings, steady tones and noise) and chosen
+ * by ear on tunes. Applied on top of the user's resonance strength setting,
+ * so its default 1.0 means the measured chips.
+ */
+constexpr double RES_STRENGTH_8580 = 0.95;
+
 constexpr unsigned int OPAMP_SIZE = 21;
 
 /**
@@ -148,7 +157,7 @@ void FilterModelConfig8580::setResonanceStrength(double strength)
     double gains[16];
     for (int i = 0; i < 16; i++)
     {
-        gains[i] = resGain[i] / resonanceStrength;
+        gains[i] = resGain[i] / (resonanceStrength * RES_STRENGTH_8580);
     }
     buildResonanceTable(opampModel, gains);
 }
@@ -226,7 +235,12 @@ FilterModelConfig8580::FilterModelConfig8580() :
             vmin,
             vmax);
 
-        buildResonanceTable(opampModel, resGain);
+        double gains[16];
+        for (int i = 0; i < 16; i++)
+        {
+            gains[i] = resGain[i] / RES_STRENGTH_8580;
+        }
+        buildResonanceTable(opampModel, gains);
     };
 
 #ifdef HAVE_JTHREADS
