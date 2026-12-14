@@ -35,6 +35,23 @@ namespace reSIDfp
  */
 constexpr double DAC_WL0 = 0.00615;
 
+/**
+ * Measured weight of each cutoff DAC bit relative to the ideal binary
+ * ladder (fork, 2026-12-14). The real 8580's bits are not exact doubles:
+ * the low bits are ~11 % weaker, the top bits ~4 %, so at the lowest
+ * cutoffs (kick drums) the ideal ladder put the cutoff ~11 % too high and
+ * the deep bass came out 1.5-3 dB too weak. Values = real chip / model
+ * cutoff with only that bit set (saw probe f0 from the LP/BP harmonic ratio,
+ * bits 9-10 from noise sweeps), mean of three 8580R5s (CSG 5092 x2, MOS 3488),
+ * dry SID output. Cutoff superposition holds on the chips to ~1 %, so
+ * per-bit weights describe every FC value. Bits 0-1 are not resolved by the
+ * measurement (cutoff < 15 Hz) and take bit 2's value.
+ */
+constexpr double DAC_BIT_WEIGHT[11] =
+{
+    0.89, 0.89, 0.89, 0.895, 0.903, 0.926, 0.954, 0.961, 0.957, 0.966, 0.953
+};
+
 Filter8580::~Filter8580() = default;
 
 void Filter8580::updateCenterFrequency()
@@ -48,7 +65,7 @@ void Filter8580::updateCenterFrequency()
         {
             if (getFC() & (1 << i))
             {
-                wl += dacWL;
+                wl += dacWL * DAC_BIT_WEIGHT[i];
             }
             dacWL *= 2.;
         }
