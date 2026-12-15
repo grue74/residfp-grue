@@ -1,101 +1,145 @@
-libresidfp
-==========
+residfp-grue
+============
 
-Cycle exact SID emulation.
+**libresidfp with a 6581 filter model fitted to real chips.** It is the reSIDfp of the
+VICE fork [vice-gsync](https://github.com/grue74/vice-gsync), split out with its history
+so that other programs can use it.
 
-This project is meant to replicate the SID as faithfully as possible
-while keeping good performance for realtime use.
-It is not intended to expose the chip internal state or adding fancy effects.
-Both the 6581 and the 8580 models are emulated.
+- Base: upstream [libresidfp](https://github.com/libsidplayfp/libresidfp) git head
+  (1.3.0a), plus about 1,800 lines of changes. Upstream's own README is
+  [README.libresidfp.md](README.libresidfp.md).
+- Used by vice-gsync ("reSIDfp-grue" in its SID settings) and by
+  [flipSID](https://gitlab.com/dahliazone/c64/flipsid) (its fourth engine).
+- The full story, with the measurements, scores and listening samples, is on the
+  **[SID chip test site](https://voidhole.com/~grue/sidtest/)**. This page is the short
+  version.
+- The 6581 work is in use; **the 8580 work is in progress**.
 
-https://github.com/libsidplayfp/libresidfp
-
-Copyright (c) 2000-2011 Dag Lem  
-Copyright (c) 2007-2010 Antti Lankila  
-Copyright (c) 2010-2026 Leandro Nini (drfiemost@users.sourceforge.net)
-
------------------------------------------------------------------------------
-
-## License
-
-_This program is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; either version 2 of the License, or
- (at your option) any later version._
-
-_This program is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- GNU General Public License for more details._
-
-_You should have received a copy of the GNU General Public License
- along with this program; if not, write to the Free Software
- Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA._
+Changes are made in vice-gsync first (`vice/src/lib/libresidfp`) and brought over here.
+Each commit message names the fork commit it came from.
 
 
-## About
+Why
+---
 
-reSIDfp is a fork of Dag Lem's reSID 0.16, a reverse engineered software emulation
-of the MOS6581/8580 SID (Sound Interface Device).
+Stock reSIDfp is a good model of the 6581 circuit, but its numbers come from one chip.
+Every 6581 is made from the same masks, so the circuit is the same on every chip; what
+differs is the **process** (above all the transistors' threshold voltage), which makes a
+chip darker or brighter. The settings reSIDfp had couldn't express that, and some parts
+of the model did things no real chip does.
 
-The project was started by Antti S. Lankila in order to improve SID emulation
-with special focus on the 6581 filter.
-The codebase has been later on ported to java by Ken Händel within the jsidplay2 project
-and has seen further work by Antti Lankila.
-It was then ported back to c++, integrated with changes from reSID 1.0
-and further improved by Leandro Nini.
+So real chips were recorded playing a test program on an Ultimate 64, the emulator played
+the same program, and the two were compared step by step in third-octave bands. The
+score is the average level difference in dB (0 = identical; the same chip recorded twice
+scores about 0.1 dB on the test). Some results
+([model page](https://voidhole.com/~grue/sidtest/model.html)):
 
+| | Stock reSIDfp | Fitted |
+|---|---|---|
+| Chip 13 (6581R4AR 3488), the whole filter test | 5.50 dB | 2.30 dB |
+| Nine whole songs on other people's 6581R4s (not used in any fit) | 5.77 dB | 4.23 dB with chip 13's model, 3.30 dB with one darkness value per chip |
+| Trurl's 6581 0784, the filter test | 8.96 dB | 1.91 dB |
 
-### Main differences from reSID:
-
-* combined waveforms are emulated by a parametrized model based on samplings from real chips, the pulldown effect has been separated from the digital ANDing of the waveforms;
-* high quality resampling is done in two steps to allow computational savings using lower order filters;
-* interpolation of the opamp values is accomplished with Fritsch-Carlson method to preserve monotonicity.
-
-### Features:
-
-* Filter distortion
-* 6581 DAC non-linearity
-* 6581 DAC distortion
-* 6581 DC drift
-* Oscillator leak
-* Configurable strength of combined waveforms
-
------------------------------------------------------------------------------
-
-## API docs
-
-https://libsidplayfp.github.io/libresidfp/
+Every result is also checked by ear: the listening decides, the numbers point the way.
 
 
-## Build
+What changed
+------------
 
-This package uses autotools, so the usual `./configure && make` is enough to build
-the libraries. If cloning the bare sources the package needs to be bootstrapped
-in advance with the `autoreconf -vfi` command.
+### 6581
 
-In addition to the standard build options the following are available:
+| Stock reSIDfp | Change | Setter |
+|---|---|---|
+| The cutoff DAC has a fixed span (2.63 V over FC 0-2047); real chips are steeper | DAC slope | `setFilter6581DacSlope` |
+| The threshold voltage Vth is a constant (1.31 V), but it's the main difference between chips | Vth offset | `setFilter6581VthOffset` |
+| The cutoff curve has one fixed shape | 9-knot shape correction, in mV | `setFilter6581CurveShape` |
+| The waveform DAC saturates through a cubic: a buzz under quiet filtered sounds that chips don't have | Switchable | `setWaveDacSaturation` |
+| The voice swing is a fixed guess (a FIXME in the code) | Voice range, voice DC | `setFilter6581VoiceRange`, `setFilter6581VoiceDC` |
+| The filter summer treats its inputs as one averaged input: distortion missing when several voices play | Summer spread, summer shift | `setFilter6581SummerSpread`, `setFilter6581SummerShift` |
+| The output mixer the same: mixed filter modes (LP+BP, notch) too loud | Mixer spread | `setFilter6581MixerSpread` |
+| The resonance doesn't grow enough with the level | Resonance Q, resonance strength, op-amp gain and load | `setFilter6581ResonanceQ`, `setFilterResonanceStrength`, `setFilter6581OpampGain`, `setFilter6581OpampLoad` |
+| C1 and C2 are equal; on a real chip they aren't | Capacitor mismatch | `setFilterCapacitors` |
+| The snake current was rounded to an integer: the cutoff moved in ~5 % steps | Fixed; a scale | `setFilter6581SnakeScale` |
+| The DAC ratio and the wave offset are fixed | Settable | `setFilter6581DacRatio`, `setOffset6581Value` |
+| No leak past 3OFF, the filter and the volume; real 6581s leak there at -46 to -57 dB | Oscillator leak, envelope-0 leak (off by default) | `setLeak6581`, `setEnvLeak6581` |
+| The volume amplifier and output transistor aren't modelled | Output stage (experimental) | `setFilter6581OutputStage` |
 
-* `--enable-debug[=no/yes]`:
-compile for debugging with inlining disabled, asserts and warnings
-(disabled by default)
+The [circuit page](https://voidhole.com/~grue/sidtest/circuit.html) shows where these
+parts sit on the die, and the [leak page](https://voidhole.com/~grue/sidtest/leak.html)
+has the leak measurements.
 
-* `--disable-branch-hints`:
-disable branch hints optimizations
-(enabled by default)
+### 8580 (work in progress)
 
-* `--with-simd=<runtime/mmx/sse2/sse4/avx2/avx512f/none>`:
-enable x86 SIMD code for resampling.
-Not required if `-march` or `-mcpu` is already included in the compiler flags
-(i.e. `CXXFLAGS=-march=x86-64-v3`).
-_runtime_ enables runtime dispatch of the resampling function depending on the CPU
-supported instruction set. Works only when compiling with gcc.
-(none by default)
+- **Cutoff DAC bit weights from real chips.** reSIDfp took the 11 cutoff bits as exact
+  doubles; on three measured 8580R5s the low bits are about 11 % weaker, easing to about
+  4 % for the top bits. The cutoff matches those chips within about 1 % (FC 4-2047), and
+  deep bass (kick drums like Fortress of Narzod's) is no longer 1.5-3 dB too weak.
+- **Resonance 5 % weaker** (measured chips, chosen by ear). `setFilterResonanceStrength`
+  1.0 now means the measured chips.
+- Not modelled yet: the real chips' resonance fading as the cutoff rises. More changes
+  are being tried; expect the 8580 to change.
 
-* `--enable-lto`:
-enable Link Time Optimization if supported by compiler
-(disabled by default)
+### Library
 
-* `--disable-tests`:
-disable unit tests and test programs
-(enabled by default)
+- **Per-chip filter configuration.** `SID(true)` gives a 6581 its own filter tables, so
+  chips with different settings can play in one process at once (multi-SID with a
+  profile per SID). `SID()` / `SID(false)` shares the process-wide tables as upstream
+  does. A 6581 with its own tables builds them when it is set up (tens of ms, on 6
+  threads).
+- `estimate6581Cutoffs()` gives the cutoff in Hz for given FC values, for curve graphs.
+- `setNoiseLevel()`: the level of reSIDfp's dither noise.
+- Faster filter code with a fitted profile (14 %, then 9-13 % more), with bit-identical
+  output.
+- No `std::call_once` (a function-local static instead).
+
+
+Chip profiles
+-------------
+
+The settings above are fitted per chip. The profiles live in VICE, not in this library
+(vice-gsync's `src/arch/gtk3/widgets/sidfilterpresets.c`, as `Resource=value` strings),
+and a program using the library applies them in VICE's order (vice-gsync
+`src/sid/residfp.cc`). There are 18, all 6581s:
+
+- **6581 average (16 chips)**: the 16 recorded chips' average cutoff curve, with every
+  other setting the median of their profiles. A better general choice than stock when the
+  chip a tune was made on isn't known: stock reSIDfp is brighter than 12-13 of the 16.
+- 6581: 1283, 2383, 3284, 3384, 3484, 1185, 2185 (Grue), 0784 (Trurl), 0586 (Rixa)
+- 6581R3: 4885 (Rixa), 4885, 0686 (Grue)
+- 6581R4AR: 3488 (Grue), 5286, 4486, 3789 (Trurl)
+- 6581R4AR 3488 dead (Grue): Grue's chip of 2008, from Antti Lankila's analysis of its
+  recording. The chip has since died.
+
+Compare them on the [chips page](https://voidhole.com/~grue/sidtest/chips.html) and
+listen to them on the [player page](https://voidhole.com/~grue/sidtest/vsid.html).
+
+
+Help by recording your chip
+---------------------------
+
+More chips make the model and the average better. Run the
+[SID chip test program](https://voidhole.com/~grue/sidtest/) on your C64
+([how to record](https://voidhole.com/~grue/sidtest/record.html)) and
+[upload the recording](https://voidhole.com/~grue/sidtest/upload.html).
+
+
+Building and using it
+---------------------
+
+It builds like upstream libresidfp: `autoreconf -vfi`, `./configure`, `make` (options in
+[README.libresidfp.md](README.libresidfp.md)).
+
+The class names, headers and namespace (`reSIDfp`) are upstream's. To link it beside
+upstream libresidfp (as flipSID does, through libsidplayfp), compile it with
+`-DreSIDfp=reSIDfpGrue` and leave out `src/version.cc` and `src/residfp/residfp.cpp`,
+which define the same `extern "C"` symbols as upstream.
+
+
+Credits and license
+-------------------
+
+- Dag Lem (reSID), Antti Lankila (reSID-fp) and Leandro Nini (reSIDfp, libresidfp): see
+  [README.libresidfp.md](README.libresidfp.md).
+- Grue: the changes above. Chips recorded by Grue, Trurl and Rixa.
+
+GPL-2.0-or-later, as upstream: see [COPYING](COPYING).
