@@ -155,6 +155,8 @@ private:
     bool leakOn = false;
     double leakK = 0.;              // mixer units per waveform DAC unit (lazy)
     float leakLp[3] = {0.f, 0.f, 0.f};
+    /// only voices routed into the filter leak (the 8580: chips 15 + 23, 2026-12-15)
+    bool leakRoutedOnly = false;
 
     /// Highpass, bandpass, and lowpass filter modes.
     //@{
@@ -177,6 +179,22 @@ protected:
     /// which integrators the derived filter has (1 = Integrator6581,
     /// 2 = Integrator8580): clock() calls their solve() directly
     int integratorType = 0;
+
+    /**
+     * 8580 terms (measured on chips 15 + 23 with Golem, 2026-12-14/15; 0 = off, the 6581 has none):
+     * routeDC: mixer DC step per voice routed into the filter (switching a voice into or out of
+     * the filter thumps as softly as on the chips);
+     * unroutedExcess: while a voice is routed, each unrouted voice at envelope >= 1 also reaches
+     * the filter input at this fraction of its full-level waveform, times the number of routed
+     * voices (low-voice onsets were 13 dB too loud at 400-800 Hz without it);
+     * routedThru: a routed voice also reaches the mixer past the filter at this fraction (with
+     * its envelope).
+     */
+    int32_t routeDC = 0;
+    float unroutedExcess = 0.f;
+    double unroutedK = 0.;          // filter input units per waveform DAC unit (lazy)
+    float routedThru = 0.f;
+    double routedThruK = 0.;        // mixer units per waveform DAC unit (lazy)
 
     /**
      * Update filter cutoff frequency.
@@ -249,6 +267,8 @@ public:
         leakOn = thru != 0. || past != 0.;
         leakK = 0.;     // the envelope DAC may have changed
     }
+
+    void setLeakRoutedOnly(bool on) { leakRoutedOnly = on; }
 
     void setOpampLoad(double strength, const float* table, const double* k)
     {
@@ -419,6 +439,20 @@ uint16_t Filter::clockWith(Voice& voice1, Voice& voice2, Voice& voice3)
     const int32_t vinE = filtE ? getNormalizedVoice(extin, 0) : 0;
     const int32_t vres = currentResonance[Vbp];
     int32_t Vsum = vin1 + vin2 + vin3 + vinE + Vlp + vres;
+    if (unlikely(unroutedExcess != 0.f))
+    {
+        const int nr = filt1 + filt2 + filt3;
+        if (nr)
+        {
+            if (unroutedK == 0.)
+                unroutedK = (getNormalizedVoice(1.f, 0) - getNormalizedVoice(-1.f, 0)) / 2.;
+            float x = 0.f;
+            if (!filt1 && env1) x += voice1.wavOut() * unroutedExcess * voice1.envFull();
+            if (!filt2 && env2) x += voice2.wavOut() * unroutedExcess * voice2.envFull();
+            if (!filt3 && env3) x += voice3.wavOut() * unroutedExcess * voice3.envFull();
+            Vsum += static_cast<int32_t>(std::lround(nr * unroutedK * x));
+        }
+    }
 
     if (unlikely(summerSpread > 0.))
     {
@@ -466,6 +500,15 @@ uint16_t Filter::clockWith(Voice& voice1, Voice& voice2, Voice& voice3)
     const int32_t vmix3 = (filt3 || voice3off) ? 0 : getNormalizedMixerVoice(wav3, env3);
     const int32_t vmixE = filtE ? 0 : getNormalizedMixerVoice(extin, 0);
     int32_t Vmix = vmix1 + vmix2 + vmix3 + vmixE + Vfilt;
+    if (unlikely(routeDC != 0))
+        Vmix += routeDC * (filt1 + filt2 + filt3);
+    if (unlikely(routedThru != 0.f))
+    {
+        if (routedThruK == 0.)
+            routedThruK = (getNormalizedMixerVoice(1.f, 0) - getNormalizedMixerVoice(-1.f, 0)) / 2.;
+        const float fx = (filt1 ? wav1 : 0.f) + (filt2 ? wav2 : 0.f) + (filt3 ? wav3 : 0.f);
+        Vmix += static_cast<int32_t>(std::lround(routedThru * routedThruK * fx));
+    }
 
     if (unlikely(mixerSpread > 0.) && nMixIn > 1)
     {
@@ -496,6 +539,8 @@ uint16_t Filter::clockWith(Voice& voice1, Voice& voice2, Voice& voice3)
         {
             const float w = vv[i]->wavOut();
             leakLp[i] += (w - leakLp[i]) * 3.2e-5f;   // ~5 Hz at 1 MHz
+            if (leakRoutedOnly && !routed[i])
+                continue;
             const uint8_t wf = vv[i]->wave()->getWaveform();
             const float g = wf == 1 ? leakTri : (wf == 4 ? leakPulse : (wf == 8 ? leakNoise : 1.f));
             float rf = 1.f;

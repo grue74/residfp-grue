@@ -105,8 +105,9 @@ const CombinedWaveformConfig configAverage[2][5] =
     { /* 8580 R5 1088 sampled by reFX-Mike */
         // TS  error 10660 (353/32768) [RMS: -12.85dB]
         { exponentialDistance, 0.853578329f, 1.09615636f, 0.f, 1.8819375f, 6.80794907f },
-        // PT  error 10635 (289/32768) [RMS: -7.43dB]
-        { exponentialDistance, 0.929835618f, 1.f, 1.12836814f, 1.10453653f, 1.48065746f },
+        // PT: refitted 2026-12-14 to 8580s 15 and 23 (level vs pulse width $000-$FFF, VICE in the
+        // loop; was 0.929835618, 1, 1.12836814, 1.10453653, 1.48065746): within 0.5 dB to $C00
+        { exponentialDistance, 1.020967f, 1.f, 0.701249f, 1.584080f, 2.318883f },
         // PS  error 12255 (554/32768) [RMS: -7.97dB]
         { quadraticDistance, 0.911938608f, 0.996440411f, 1.2278074f, 0.000117214302f, 0.18948476f },
         // PTS error  6913 (127/32768) [RMS: -13.23dB]

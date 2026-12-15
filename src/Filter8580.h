@@ -310,6 +310,9 @@ public:
     {
         integratorType = 2;
         setFilterCurve(0.5);
+        routeDC = -205;
+        unroutedExcess = 0.007f;
+        routedThru = 0.01f;
     }
 
     ~Filter8580() override;
