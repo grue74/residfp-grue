@@ -82,6 +82,14 @@ has the leak measurements.
   output noise 12 dB lower (`setNoiseLevel` 3, the chips' own noise floor); softer
   filter-routing thumps; a little of the unrouted voices into the filter input and of
   the routed voices past the filter. Golem's tune score 4.57 -> 2.53.
+- **Per-chip 8580 settings** (fitted to five recorded 8580R5s): `setFilter8580Resonance`
+  (resonance strength, 1.0 = the model), `setFilter8580SwitchDC` (the DC step when a
+  voice is routed into the filter; default the measured -205, 0 = upstream's click) and
+  `setFilter8580SampleLevel` (a DC term proportional to the volume register: samples
+  played through $D418 at a chip's level; 0 = as before, about -13 dB re a full voice,
+  +40 = the measured chips 15 and 23, -26 dB). The resonance is shared by all 8580s in
+  a process (one 8580 filter config); the other two are per SID. Defaults give
+  bit-identical output.
 - Not modelled yet: the real chips' resonance fading as the cutoff rises. More changes
   are being tried; expect the 8580 to change.
 
