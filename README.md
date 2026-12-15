@@ -76,6 +76,12 @@ has the leak measurements.
   deep bass (kick drums like Fortress of Narzod's) is no longer 1.5-3 dB too weak.
 - **Resonance 5 % weaker** (measured chips, chosen by ear). `setFilterResonanceStrength`
   1.0 now means the measured chips.
+- **Measured envelope DAC, pulse+triangle level, output noise, filter paths** (Golem
+  against chips 15 and 23, chosen by ear): the 256-step envelope DAC measured on the
+  chips; the pulse+triangle waveform at the chips' level against pulse width; the added
+  output noise 12 dB lower (`setNoiseLevel` 3, the chips' own noise floor); softer
+  filter-routing thumps; a little of the unrouted voices into the filter input and of
+  the routed voices past the filter. Golem's tune score 4.57 -> 2.53.
 - Not modelled yet: the real chips' resonance fading as the cutoff rises. More changes
   are being tried; expect the 8580 to change.
 
