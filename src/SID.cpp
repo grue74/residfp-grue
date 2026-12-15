@@ -247,6 +247,21 @@ void SID::setFilter8580Curve(double filterCurve)
     filter8580->setFilterCurve(filterCurve);
 }
 
+void SID::setFilter8580Resonance(double strength)
+{
+    FilterModelConfig8580::getInstance()->setChipResonance(strength);
+}
+
+void SID::setFilter8580SwitchDC(int dc)
+{
+    filter8580->setSwitchDC(dc);
+}
+
+void SID::setFilter8580SampleLevel(int dc)
+{
+    filter8580->setVolumeDC(dc);
+}
+
 void SID::enableFilter(bool enable)
 {
     filter6581->enable(enable);

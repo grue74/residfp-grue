@@ -62,6 +62,12 @@ private:
     /// Resonance strength (ladder gain divisor, 1.0 = nominal)
     double resonanceStrength = 1.0;
 
+    /// Chip resonance (setChipResonance), on top of resonanceStrength
+    double chipResonance = 1.0;
+
+    /// Build the resonance table from resonanceStrength x chipResonance
+    void rebuildResonance();
+
 protected:
     inline double getVoiceDC(uint8_t) const override { return getVref(); }
 
@@ -75,6 +81,12 @@ public:
      * table (shared by all 8580 filters).
      */
     void setResonanceStrength(double strength);
+
+    /**
+     * A chip's own resonance (8580 chip profiles), multiplied with the
+     * resonance strength: 1.0 = the measured chips' average (default).
+     */
+    void setChipResonance(double strength);
 
     static FilterModelConfig8580* getInstance();
 

@@ -310,12 +310,18 @@ public:
     {
         integratorType = 2;
         setFilterCurve(0.5);
-        routeDC = -205;
+        routeDC = ROUTE_DC;
         unroutedExcess = 0.007f;
         routedThru = 0.01f;
     }
 
     ~Filter8580() override;
+
+    /// the measured filter-switch DC step per routed voice (chips 15 + 23)
+    static constexpr int32_t ROUTE_DC = -205;
+
+    /// filter-switch DC step per routed voice (ROUTE_DC = chips 15 + 23; 0 = reSIDfp's own, louder click)
+    void setSwitchDC(int32_t dc) { routeDC = dc; }
 
     /**
      * Set filter curve type based on single parameter.

@@ -385,6 +385,19 @@ public:
     void setFilter8580Curve(double filterCurve);
 
     /**
+     * 8580 chip settings (chip profiles; the defaults are the measured chips' average):
+     * resonance (1.0 = default, shared by all 8580s like the cutoff curve),
+     * filter-switch DC: the mixer DC step per voice routed into the filter (-205 = default,
+     * chips 15 and 23; 0 = reSIDfp's own step, the louder click of chip 16),
+     * sample level: output DC per volume step, how loud samples played through the volume
+     * register are (0 = default, about -12 dB re a voice; +40 = chips 15 and 23, -25 dB;
+     * negative = louder, a sample-playing 8580).
+     */
+    void setFilter8580Resonance(double strength);
+    void setFilter8580SwitchDC(int dc);
+    void setFilter8580SampleLevel(int dc);
+
+    /**
      * Enable filter emulation.
      *
      * @param enable false to turn off filter emulation

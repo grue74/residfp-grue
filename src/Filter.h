@@ -191,6 +191,11 @@ protected:
      * its envelope).
      */
     int32_t routeDC = 0;
+    /**
+     * volumeDC: output DC per volume step (8580 chip profiles, "sample level"): how loud
+     * samples played through the volume register ($D418) are. 0 = none added (default).
+     */
+    int32_t volumeDC = 0;
     float unroutedExcess = 0.f;
     double unroutedK = 0.;          // filter input units per waveform DAC unit (lazy)
     float routedThru = 0.f;
@@ -269,6 +274,9 @@ public:
     }
 
     void setLeakRoutedOnly(bool on) { leakRoutedOnly = on; }
+
+    /// output DC per volume step (volumeDC)
+    void setVolumeDC(int32_t dc) { volumeDC = dc; }
 
     void setOpampLoad(double strength, const float* table, const double* k)
     {
@@ -552,12 +560,15 @@ uint16_t Filter::clockWith(Voice& voice1, Voice& voice2, Voice& voice3)
             s += rf * g * (w - leakLp[i]);
         }
         Vmix += static_cast<int32_t>(std::lround(leakThru * leakK * s));
-        const int32_t out = currentVolume[currentMixer[Vmix]]
+        const int32_t out = currentVolume[currentMixer[Vmix]] + volumeDC * vol
             + static_cast<int32_t>(std::lround(leakPast * leakK * s));
         return static_cast<uint16_t>(out < 0 ? 0 : (out > 65535 ? 65535 : out));
     }
 
-    return currentVolume[currentMixer[Vmix]];
+    if (likely(volumeDC == 0))
+        return currentVolume[currentMixer[Vmix]];
+    const int32_t o = currentVolume[currentMixer[Vmix]] + volumeDC * vol;
+    return static_cast<uint16_t>(o < 0 ? 0 : (o > 65535 ? 65535 : o));
 }
 
 } // namespace reSIDfp

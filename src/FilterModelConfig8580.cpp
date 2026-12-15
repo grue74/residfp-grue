@@ -145,7 +145,21 @@ void FilterModelConfig8580::setResonanceStrength(double strength)
     if (std::abs(strength - resonanceStrength) < 1e-9)
         return;
     resonanceStrength = strength;
+    rebuildResonance();
+}
 
+void FilterModelConfig8580::setChipResonance(double strength)
+{
+    if (strength < 0.5) strength = 0.5;
+    if (strength > 2.0) strength = 2.0;
+    if (std::abs(strength - chipResonance) < 1e-9)
+        return;
+    chipResonance = strength;
+    rebuildResonance();
+}
+
+void FilterModelConfig8580::rebuildResonance()
+{
     OpAmp opampModel(
         std::vector<Spline::Point>(
             std::begin(opamp_voltage),
@@ -157,7 +171,7 @@ void FilterModelConfig8580::setResonanceStrength(double strength)
     double gains[16];
     for (int i = 0; i < 16; i++)
     {
-        gains[i] = resGain[i] / (resonanceStrength * RES_STRENGTH_8580);
+        gains[i] = resGain[i] / (resonanceStrength * chipResonance * RES_STRENGTH_8580);
     }
     buildResonanceTable(opampModel, gains);
 }
