@@ -68,6 +68,13 @@ The [circuit page](https://voidhole.com/~grue/sidtest/circuit.html) shows where 
 parts sit on the die, and the [leak page](https://voidhole.com/~grue/sidtest/leak.html)
 has the leak measurements.
 
+The board's filter capacitors: upstream's `set6581caps(CAPS2200)` (the 2200 pF that
+Commodore fitted in the **SX-64**; a C64 has 470 pF) works together with all of the
+above. Measured on a 6581 recorded in an SX-64 with its original capacitors: the
+lowpass floor sits where 470 pF fits rendered with `CAPS2200` put it, and vice-gsync's
+profile "6581 4383 Trurl SX-64" (v3.10-gsync-28) is that chip fitted with `CAPS2200`
+held. In the fork's tools the capacitors are part of a chip profile.
+
 ### 8580 (work in progress)
 
 - **Cutoff DAC bit weights from real chips.** reSIDfp took the 11 cutoff bits as exact
