@@ -66,6 +66,7 @@ void Filter::updateMixing()
     (filtE ? Nsum : Nmix)++;
 
     currentSummer = summer + summerIdx[Nsum];
+    nSumIn = Nsum;
 
     if (lp) Nmix++;
     if (bp) Nmix++;

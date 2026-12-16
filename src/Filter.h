@@ -111,6 +111,7 @@ private:
      */
     double mixerSpread = 0.;
     int nMixIn = 0;
+    int nSumIn = 0;     // the summer's voice inputs (its table has 2 more)
 
     /// op-amp output loading (6581): strength (0 = off) and the tables
     float opampLoad = 0.f;
@@ -249,6 +250,14 @@ protected:
     /// summer table index with the input spread taken into account
     int32_t spreadSummerIndex(const int32_t* in, int n, int32_t sum) const;
     int32_t spreadIndex(const int32_t* in, int n, int32_t sum, double strength) const;
+
+    /// index into a summer or mixer table of n inputs (n << 16 entries, one
+    /// for n = 0), clamped to it
+    static int32_t tableIndex(int32_t index, int n)
+    {
+        const int32_t top = n == 0 ? 0 : (n << 16) - 1;
+        return index < 0 ? 0 : (index > top ? top : index);
+    }
 
 public:
     /**
@@ -475,6 +484,10 @@ uint16_t Filter::clockWith(Voice& voice1, Voice& voice2, Voice& voice3)
         Vsum = spreadSummerIndex(in, n, Vsum);
     }
 
+    // The table for n inputs has n << 16 entries. Upstream's plain sums stay
+    // in it; the added terms (unrouted excess, ...) can leave it.
+    Vsum = tableIndex(Vsum, nSumIn + 2);
+
     // Filter
     Vhp = currentSummer[Vsum];
     if (unlikely(opampLoad > 0.f))
@@ -532,6 +545,11 @@ uint16_t Filter::clockWith(Voice& voice1, Voice& voice2, Voice& voice3)
         Vmix = spreadIndex(in, n, Vmix, mixerSpread);
     }
 
+    // As the summer's. With no mixer inputs at all (every input routed, no
+    // filter mode) the table has one entry and the 8580's switch DC alone
+    // takes Vmix below it (an access violation, 2026-12-16).
+    Vmix = tableIndex(Vmix, nMixIn);
+
     if (unlikely(leakOn))
     {
         // mixer units per waveform DAC unit at full envelope: a leak of 1
@@ -559,7 +577,8 @@ uint16_t Filter::clockWith(Voice& voice1, Voice& voice2, Voice& voice3)
             }
             s += rf * g * (w - leakLp[i]);
         }
-        Vmix += static_cast<int32_t>(std::lround(leakThru * leakK * s));
+        Vmix = tableIndex(Vmix + static_cast<int32_t>(std::lround(leakThru * leakK * s)),
+                          nMixIn);
         const int32_t out = currentVolume[currentMixer[Vmix]] + volumeDC * vol
             + static_cast<int32_t>(std::lround(leakPast * leakK * s));
         return static_cast<uint16_t>(out < 0 ? 0 : (out > 65535 ? 65535 : out));
