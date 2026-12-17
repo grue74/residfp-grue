@@ -67,4 +67,32 @@
       "SidResid8580FilterCurve=500;SidResid8580Resonance=1100;"
       "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=25",
       "8580R5 1489 25 47 (Trurl's): a little more resonance than the 5092s; "
-      "samples about 19 dB below a voice, the loudest of the measured 8580s." },
+      "samples about 19 dB below a voice." },
+    /* Chip 37 (Trurl's), from the SID test (V13): LP/BP cutoff ~10 % above
+     * chips 15/23 at every FC (the brightest measured 8580), Q at res 15
+     * 1.06 of chip 15's, samples -16 dB. Switch DC not measured. */
+    { "8580R5 4587 Trurl",
+      "SidResid8580FilterCurve=445;SidResid8580Resonance=1060;"
+      "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=15",
+      "MOS 8580R5 4587 25 (Trurl's): the brightest measured 8580 filter, a "
+      "little more resonance than the 5092s; samples about 16 dB below a "
+      "voice." },
+    /* Chip 38 (Trurl's, C64C), from the SID test (V13): cutoff as chips
+     * 15/23, Q at res 15 1.14 of chip 15's (the most; it falls less with
+     * FC), samples -19.5 dB. */
+    { "8580R5 3987 Trurl",
+      "SidResid8580FilterCurve=510;SidResid8580Resonance=1140;"
+      "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=27",
+      "MOS 8580R5 3987 25 (Trurl's): the cutoff of the 5092s and the "
+      "strongest measured resonance; samples about 19 dB below a voice." },
+    /* Chip 39 (Trurl's, C64C), from the SID test (V13): cutoff ~8 % below
+     * chips 15/23, Q at res 15 1.11 of chip 15's, and volume-register
+     * samples at -10 dB re a voice: louder than reSIDfp's own 8580 (-13)
+     * and 6-17 dB louder than the other measured 8580s, hence the negative
+     * sample level. */
+    { "8580R5 4388 Trurl",
+      "SidResid8580FilterCurve=545;SidResid8580Resonance=1110;"
+      "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=-22",
+      "MOS 8580R5 4388 25 (Trurl's): an 8580 that plays samples - "
+      "volume-register samples only about 10 dB below a voice, louder than "
+      "on any other measured 8580; a slightly dark filter." },

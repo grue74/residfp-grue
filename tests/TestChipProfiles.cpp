@@ -125,7 +125,7 @@ SUITE(ChipProfiles)
 TEST(TestLists)
 {
     CHECK(chipProfileCount(MOS6581) >= 21);
-    CHECK(chipProfileCount(CSG8580) == 6);
+    CHECK(chipProfileCount(CSG8580) >= 6);
     for (ChipModel model : { MOS6581, CSG8580 })
     {
         for (std::size_t i = 0; i < chipProfileCount(model); i++)
