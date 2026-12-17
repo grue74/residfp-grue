@@ -567,3 +567,25 @@
       "SidResid6581CurveK3=-273;SidResid6581CurveK4=-354;SidResid6581CurveK5=-422;"
       "SidResid6581CurveK6=-578;SidResid6581CurveK7=-748;SidResid6581CurveK8=-215;"
       "SidResid6581DacSaturation=0" },
+    /* A real MOS 6581 CBM 3384, TAIWAN GH315557 (chip 30 of the fork's test
+     * recordings), recorded by Trurl in a C64 (board 250407) with SID TEST
+     * V13, 17 Dec 2026. Its serial sits between chips 7 and 8 (the oscillating
+     * and the latching 3384), but this one works normally. No revision
+     * letter: R3 die by measurement. An unusual curve: dark at the bottom
+     * (LP/HP crossing ~400 Hz at FC 0), then a steep rise (2.4 kHz at FC 512,
+     * 11.9 kHz at FC 1024). Started from "6581 3384 grue" (chip 9, the same
+     * date code), fitted with the least-squares fitter, octave-drop terms in
+     * its model: test error 0.457 -> 0.079; lead notes of the music-like part
+     * as the chip (worst -51.0 dB, chip -48.5), Wizball clean. No tune
+     * recordings of this chip. */
+    { "6581 3384 Trurl",
+      "SidResid6581FilterCurve=0;SidResid6581FilterRange=706;"
+      "SidResid6581DacRatio=2188;SidResid6581DacSlope=1730;"
+      "SidResid6581VthOffset=15;SidResid6581Snake=832;SidResid6581OpampGain=799;"
+      "SidResid6581ResonanceQ=1061;SidResid6581WaveOffset=781;"
+      "SidResid6581VoiceRange=1759;SidResid6581SummerSpread=1722;"
+      "SidResid6581SummerShift=-70;SidResid6581MixerSpread=1286;"
+      "SidResid6581CurveK0=922;SidResid6581CurveK1=698;SidResid6581CurveK2=457;"
+      "SidResid6581CurveK3=214;SidResid6581CurveK4=24;SidResid6581CurveK5=-168;"
+      "SidResid6581CurveK6=-183;SidResid6581CurveK7=877;SidResid6581CurveK8=-1000;"
+      "SidResid6581DacSaturation=0" },
