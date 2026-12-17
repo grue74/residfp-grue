@@ -117,17 +117,35 @@ held. In the fork's tools the capacitors are part of a chip profile.
 Chip profiles
 -------------
 
-The settings above are fitted per chip. The profiles live in VICE, not in this library
-(vice-gsync's `src/arch/gtk3/widgets/sidfilterpresets.c`, as `Resource=value` strings),
-and a program using the library applies them in VICE's order (vice-gsync
-`src/sid/residfp.cc`). There are 21 for the 6581 and 6 for the 8580.
+The settings above are fitted per chip, and the library has the profiles: 22 for the
+6581 and 6 for the 8580 (`src/chip_profiles_6581.inc`, `src/chip_profiles_8580.inc`;
+vice-gsync's SID settings show the same list). Apply one with `src/ChipProfiles.h`:
+
+```cpp
+reSIDfp::SID sid(true);   // its own 6581 filter tables
+sid.setChipModel(reSIDfp::MOS6581);
+reSIDfp::applyChipProfile(sid, "6581R4AR 3488 grue");   // false if no such profile
+```
+
+It makes the calls vice-gsync makes for a chip with its own profile, in the same order,
+so the sound is VICE's. Settings a profile doesn't name are stock reSIDfp's, so switching
+profiles leaves nothing of the previous one. `chipProfileCount()` / `chipProfile()` list
+them, and `parseChipSettings6581()` reads a `Resource=value;...` string the way VICE
+does (a profile file exported from vice-gsync is XML: join its `<setting resource=...
+value=...>` pairs into such a string).
+
+- A 6581 made with `SID()` shares the filter tables with every other such 6581, so a
+  profile applied to one applies to them all. Use `SID(true)` for chips with different
+  profiles.
+- The 8580's cutoff curve and resonance are shared by every 8580 in the process: the last
+  profile applied sets them for all. Its filter-switch DC and sample level are the chip's.
 
 6581:
 
 - **6581 average (16 chips)**: the 16 recorded chips' average cutoff curve, with every
   other setting the median of their profiles. A better general choice than stock when the
   chip a tune was made on isn't known: stock reSIDfp is brighter than 12-13 of the 16.
-- 6581: 1283, 2383, 3284, 3384, 3484, 1185, 2185 (Grue), 0784 (Trurl), 0586 (Rixa)
+- 6581: 1283, 2383, 3284, 3384, 3484, 1185, 2185 (Grue), 0784, 3384 (Trurl), 0586 (Rixa)
 - 6581R3: 4885 (Rixa), 4885, 0686 (Grue), 4885 (Trurl; the brightest chip measured)
 - 6581R4AR: 3488 (Grue), 5286, 4486, 3789 (Trurl)
 - 6581 4383 (Trurl) twice, as the chip sounds very different on the two boards:
