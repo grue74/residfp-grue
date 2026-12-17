@@ -589,3 +589,25 @@
       "SidResid6581CurveK3=214;SidResid6581CurveK4=24;SidResid6581CurveK5=-168;"
       "SidResid6581CurveK6=-183;SidResid6581CurveK7=877;SidResid6581CurveK8=-1000;"
       "SidResid6581DacSaturation=0" },
+    /* A real MOS 6581 3084, TAIWAN GH293109 (chip 31 of the fork's test
+     * recordings), recorded by Trurl in a C64 (board 250407, the C64 of chip
+     * 30) with SID TEST V13, 17 Dec 2026. No revision letter: R3 die by
+     * measurement. A dark chip, almost the cutoff curve of chip 26 (Trurl's
+     * 6581R4AR 3789): LP/HP crossing ~300 Hz up to FC 384, 2.1 kHz at FC 1024.
+     * Started from "6581R4AR 3789 Trurl", fitted with the least-squares
+     * fitter, octave-drop terms in its model: test error 0.170 -> 0.134;
+     * Wizball clean (the start profile had a false burst). The chip drops
+     * an octave on two lead notes of the music-like part (-36.5 and -42 dB);
+     * the profile does not (worst -44.6 dB, on another note). No tune
+     * recordings of this chip. */
+    { "6581 3084 Trurl",
+      "SidResid6581FilterCurve=0;SidResid6581FilterRange=638;"
+      "SidResid6581DacRatio=2120;SidResid6581DacSlope=1689;SidResid6581VthOffset=1;"
+      "SidResid6581Snake=846;SidResid6581OpampLoad=300;SidResid6581OpampGain=894;"
+      "SidResid6581ResonanceQ=882;SidResid6581WaveOffset=1608;"
+      "SidResid6581VoiceRange=1676;SidResid6581SummerSpread=2000;"
+      "SidResid6581SummerShift=24;SidResid6581MixerSpread=715;"
+      "SidResid6581CurveK0=245;SidResid6581CurveK1=-71;SidResid6581CurveK2=-254;"
+      "SidResid6581CurveK3=-489;SidResid6581CurveK4=-672;SidResid6581CurveK5=-900;"
+      "SidResid6581CurveK6=-1000;SidResid6581CurveK7=-1000;"
+      "SidResid6581CurveK8=-216;SidResid6581DacSaturation=0" },
