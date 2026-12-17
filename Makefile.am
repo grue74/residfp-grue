@@ -33,6 +33,10 @@ src/libresidfp.la
 
 src_libresidfp_la_SOURCES = \
 src/array.h \
+src/ChipProfiles.cpp \
+src/ChipProfiles.h \
+src/chip_profiles_6581.inc \
+src/chip_profiles_8580.inc \
 src/Dac.cpp \
 src/Dac.h \
 src/EnvelopeGenerator.cpp \

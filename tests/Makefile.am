@@ -14,6 +14,7 @@ TestEnvelopeGenerator \
 TestWaveformGenerator \
 TestSpline \
 TestSID \
+TestChipProfiles \
 TestDac \
 TestLimiter \
 TestFilterModelConfig6581
@@ -36,6 +37,13 @@ TestSID_SOURCES = \
 Main.cpp \
 TestSID.cpp
 TestSID_LDADD = $(top_builddir)/src/libresidfp.la
+
+TestChipProfiles_SOURCES = \
+Main.cpp \
+TestChipProfiles.cpp
+TestChipProfiles_LDADD = $(top_builddir)/src/libresidfp.la
+# static: the test uses SID itself, which a Windows DLL does not export
+TestChipProfiles_LDFLAGS = -static
 
 TestDac_SOURCES = \
 Main.cpp \
