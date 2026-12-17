@@ -96,3 +96,11 @@
       "MOS 8580R5 4388 25 (Trurl's): an 8580 that plays samples - "
       "volume-register samples only about 10 dB below a voice, louder than "
       "on any other measured 8580; a slightly dark filter." },
+    /* Chip 40 (Trurl's, C64G), from the SID test (V13): LP/BP cutoff ~11 %
+     * above chips 15/23 (like chip 37), Q at res 15 0.99 of chip 15's (res
+     * 15 also lowers its cutoff ~7 %, not modelled), samples -20.4 dB. */
+    { "8580R5 2187 Trurl",
+      "SidResid8580FilterCurve=440;SidResid8580Resonance=990;"
+      "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=29",
+      "MOS 8580R5 2187 25 (Trurl's): a bright filter like the 4587, the "
+      "resonance of the 5092s; samples about 20 dB below a voice." },
