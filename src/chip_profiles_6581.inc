@@ -611,3 +611,42 @@
       "SidResid6581CurveK3=-489;SidResid6581CurveK4=-672;SidResid6581CurveK5=-900;"
       "SidResid6581CurveK6=-1000;SidResid6581CurveK7=-1000;"
       "SidResid6581CurveK8=-216;SidResid6581DacSaturation=0" },
+    /* A real MOS 6581R3 4785, PHILIPPINES IH463851 HC-30 (chip 32 of the
+     * fork's test recordings), recorded by Trurl in a C64 (board 250407, the C64
+     * of chips 30 and 31) with SID TEST V13, 17 Dec 2026. Dark at the bottom:
+     * LP/HP crossing ~250-470 Hz up to FC 512, 3.7 kHz at FC 1024; the nearest
+     * measured chip is chip 21 (Rixa's 6581R3 4885). Started from "6581R3 4885
+     * Rixa", fitted with the least-squares fitter: test error 0.206 -> 0.158;
+     * lead-note error 0.68 -> 0.50 dB, Wizball clean. The chip dips on one lead
+     * note (-36 dB); the profile does not. No tune recordings of this chip. */
+    { "6581R3 4785 Trurl",
+      "SidResid6581FilterCurve=0;SidResid6581FilterRange=604;"
+      "SidResid6581DacRatio=2213;SidResid6581DacSlope=1942;"
+      "SidResid6581VthOffset=120;SidResid6581Snake=887;SidResid6581OpampGain=825;"
+      "SidResid6581ResonanceQ=1153;SidResid6581WaveOffset=1792;"
+      "SidResid6581VoiceRange=1543;SidResid6581SummerSpread=2000;"
+      "SidResid6581SummerShift=113;SidResid6581MixerSpread=556;"
+      "SidResid6581CurveK0=545;SidResid6581CurveK1=374;SidResid6581CurveK2=152;"
+      "SidResid6581CurveK3=-78;SidResid6581CurveK4=-297;SidResid6581CurveK5=-472;"
+      "SidResid6581CurveK6=-570;SidResid6581CurveK7=566;SidResid6581CurveK8=-932;"
+      "SidResid6581DacSaturation=0" },
+    /* A real MOS 6581R3 0486 S, PHILIPPINES BH025114 HC-30 (chip 33 of the
+     * fork's test recordings): Trurl's first SID, now on a C64 board (250407)
+     * that is not its original; SID TEST V13, 17 Dec 2026. Almost exactly chip
+     * 2's curve (6581R3 4885): LP/HP crossing 0.8 kHz at FC 512, 9.2 kHz at
+     * FC 1024. Antti Lankila measured a Trurl 6581R3 0486S in 2008 (Trurl_Ext);
+     * this chip is within 0.3 octave of that curve. Started from "6581R3 4885
+     * grue", fitted with the least-squares fitter: test error 0.280 -> 0.237;
+     * Wizball clean. The chip drops an octave on two lead notes of the
+     * music-like part (-26 and -10 dB); the profile does not reproduce that. */
+    { "6581R3 0486S Trurl",
+      "SidResid6581FilterCurve=0;SidResid6581FilterRange=705;"
+      "SidResid6581DacRatio=2226;SidResid6581DacSlope=1772;"
+      "SidResid6581VthOffset=20;SidResid6581Snake=974;SidResid6581OpampGain=892;"
+      "SidResid6581ResonanceQ=955;SidResid6581WaveOffset=1374;"
+      "SidResid6581VoiceRange=1477;SidResid6581SummerSpread=1437;"
+      "SidResid6581SummerShift=2;SidResid6581MixerSpread=363;"
+      "SidResid6581CurveK0=302;SidResid6581CurveK1=293;SidResid6581CurveK2=149;"
+      "SidResid6581CurveK3=-61;SidResid6581CurveK4=-172;SidResid6581CurveK5=-229;"
+      "SidResid6581CurveK6=226;SidResid6581CurveK7=-373;SidResid6581CurveK8=-1000;"
+      "SidResid6581DacSaturation=0" },
