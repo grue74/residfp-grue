@@ -117,7 +117,7 @@ held. In the fork's tools the capacitors are part of a chip profile.
 Chip profiles
 -------------
 
-The settings above are fitted per chip, and the library has the profiles: 23 for the
+The settings above are fitted per chip, and the library has the profiles: 25 for the
 6581 and 6 for the 8580 (`src/chip_profiles_6581.inc`, `src/chip_profiles_8580.inc`;
 vice-gsync's SID settings show the same list). Apply one with `src/ChipProfiles.h`:
 
@@ -146,7 +146,8 @@ value=...>` pairs into such a string).
   other setting the median of their profiles. A better general choice than stock when the
   chip a tune was made on isn't known: stock reSIDfp is brighter than 12-13 of the 16.
 - 6581: 1283, 2383, 3284, 3384, 3484, 1185, 2185 (Grue), 0784, 3384, 3084 (Trurl), 0586 (Rixa)
-- 6581R3: 4885 (Rixa), 4885, 0686 (Grue), 4885 (Trurl; the brightest chip measured)
+- 6581R3: 4885 (Rixa), 4885, 0686 (Grue), 4885 (Trurl; the brightest chip measured), 4785,
+  0486S (Trurl)
 - 6581R4AR: 3488 (Grue), 5286, 4486, 3789 (Trurl)
 - 6581 4383 (Trurl) twice, as the chip sounds very different on the two boards:
   **6581 4383 Trurl SX-64** in an SX-64 with its 2200 pF capacitors (`CAPS2200`), and
