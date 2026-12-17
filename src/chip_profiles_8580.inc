@@ -78,13 +78,12 @@
       "little more resonance than the 5092s; samples about 16 dB below a "
       "voice." },
     /* Chip 38 (Trurl's, C64C), from the SID test (V13): cutoff as chips
-     * 15/23, Q at res 15 1.14 of chip 15's (the most; it falls less with
-     * FC), samples -19.5 dB. */
+     * 15/23, Q at res 15 1.14 of chip 15's (it falls less with FC), samples -19.5 dB. */
     { "8580R5 3987 Trurl",
       "SidResid8580FilterCurve=510;SidResid8580Resonance=1140;"
       "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=27",
-      "MOS 8580R5 3987 25 (Trurl's): the cutoff of the 5092s and the "
-      "strongest measured resonance; samples about 19 dB below a voice." },
+      "MOS 8580R5 3987 25 (Trurl's): the cutoff of the 5092s and a "
+      "strong resonance; samples about 19 dB below a voice." },
     /* Chip 39 (Trurl's, C64C), from the SID test (V13): cutoff ~8 % below
      * chips 15/23, Q at res 15 1.11 of chip 15's, and volume-register
      * samples at -10 dB re a voice: louder than reSIDfp's own 8580 (-13)
@@ -104,3 +103,11 @@
       "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=29",
       "MOS 8580R5 2187 25 (Trurl's): a bright filter like the 4587, the "
       "resonance of the 5092s; samples about 20 dB below a voice." },
+    /* Chip 41 (Trurl's, C64C), from the SID test (V13): LP/BP cutoff ~6 %
+     * above chips 15/23, Q at res 15 1.20 of chip 15's (the most measured;
+     * res 15 also lowers its cutoff ~4 %, not modelled), samples -20.9 dB. */
+    { "8580R5 3691 Trurl",
+      "SidResid8580FilterCurve=465;SidResid8580Resonance=1200;"
+      "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=31",
+      "CSG 8580R5 3691 25 (Trurl's): a slightly bright filter with the "
+      "strongest measured resonance; samples about 21 dB below a voice." },
