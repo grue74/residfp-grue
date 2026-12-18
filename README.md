@@ -143,9 +143,10 @@ value=...>` pairs into such a string).
 
 6581:
 
-- **6581 average (16 chips)**: the 16 recorded chips' average cutoff curve, with every
-  other setting the median of their profiles. A better general choice than stock when the
-  chip a tune was made on isn't known: stock reSIDfp is brighter than 12-13 of the 16.
+- **6581 average (22 chips)**: the 22 recorded working chips' average cutoff curve, with
+  every other setting the median of their profiles. A better general choice than stock
+  when the chip a tune was made on isn't known: stock reSIDfp is brighter than 15 of the
+  22. (Up to 2026-12-18 "6581 average (16 chips)".)
 - 6581: 1283, 2383, 3284, 3384, 3484, 1185, 2185 (Grue), 0784, 3384, 3084 (Trurl), 0586 (Rixa)
 - 6581R3: 4885 (Rixa), 4885, 0686 (Grue), 4885 (Trurl; the brightest chip measured), 4785,
   0486S (Trurl)
@@ -158,10 +159,12 @@ value=...>` pairs into such a string).
 
 8580 (the 8580 settings above; work in progress):
 
-- **8580 average (5 chips)** (the default), and **8580 model, reSIDfp sample level**: the
+- **8580 average (10 chips)** (the default; up to 2026-12-18 "8580 average (5 chips)"), and
+  **8580 model, reSIDfp sample level**: the
   model fitted to Grue's chips 15 and 23 (the default up to v3.10-gsync-26) with stock
   reSIDfp's louder volume-register samples.
-- 8580R5: 5092, 3488 (Grue), 0689 (Rixa), 1489 (Trurl)
+- 8580R5: 5092, 3488 (Grue), 0689 (Rixa), 1489, 4587, 3987, 4388 (plays samples), 2187,
+  3691 (Trurl)
 
 Compare them on the [chips page](https://voidhole.com/~grue/sidtest/chips.html) and
 listen to them on the [player page](https://voidhole.com/~grue/sidtest/vsid.html).
