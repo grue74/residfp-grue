@@ -17,30 +17,35 @@
  * fit tools (vice/out/fitwork) to its recording of the frame-exact SID test
  * program; the comments say how. Stock reSIDfp itself is not a row. */
 
-    /* An average 6581 (11 Dec 2026): not one chip but the 16 working 6581s
-     * recorded with the frame-exact test (grue's, Trurl's and Rixa's; chips 7
-     * and 8, oscillating and latching, left out). The cutoff map is fitted to
-     * the average chip's cutoff curve: for every cutoff frequency 1-11 kHz
-     * the mean FC setting at which the chips reach it (LP/HP noise crossing,
-     * as Antti Lankila measured his curves); error 0.05 octaves. Stock reSIDfp
-     * reaches the same frequencies about 240 FC steps lower: it is brighter
-     * than 12-13 of the 16 chips. Every other setting is the median of the 16
-     * chips' profiles, except three moved a little (OpampGain 909 -> 874,
-     * VoiceRange 1664 -> 1604, SummerShift 0 -> -100) because the plain
+    /* An average 6581 (11 Dec 2026; every recorded chip since 18 Dec 2026):
+     * not one chip but the 22 working 6581s recorded with the frame-exact
+     * test (grue's, Trurl's and Rixa's: chips 2-6, 9-13, 18, 19, 21, 24-26,
+     * 28-33; chip 28 by its C64 take with the normal 470 pF caps; chips 7 and
+     * 8, oscillating and latching, and the five with broken filters left
+     * out). The cutoff map is fitted to the average chip's cutoff curve: for
+     * every cutoff frequency 1.2-11 kHz the mean FC setting at which the
+     * chips reach it (LP/HP noise crossing, as Antti Lankila measured his
+     * curves); error 0.04 octaves. The average chip reaches 2/4/8 kHz at FC
+     * 687/837/1023, stock reSIDfp at 488/638/875: stock is brighter than 15
+     * of the 22 chips. Every other setting is the median of the 22 chips'
+     * profiles (the SX-64 row of chip 28 left out), except two moved a little
+     * (SummerShift 6 -> -94, ResonanceQ 1022 -> 978) because the plain
      * medians dropped two lead notes of the test's music part an octave
-     * (-32 / -29 dB re the note, healthy chips -44 or lower): now -45 dB or
-     * lower, Wizball #4 -40 dB (real chips -39). */
-    { "6581 average (16 chips)",
-      "SidResid6581FilterCurve=0;SidResid6581FilterRange=670;"
-      "SidResid6581DacRatio=2213;SidResid6581Snake=915;"
-      "SidResid6581OpampGain=874;SidResid6581ResonanceQ=1087;"
-      "SidResid6581WaveOffset=1568;SidResid6581VoiceRange=1604;"
-      "SidResid6581SummerSpread=1312;SidResid6581SummerShift=-100;"
-      "SidResid6581CurveK0=582;SidResid6581CurveK1=137;"
-      "SidResid6581CurveK2=-62;SidResid6581CurveK3=-348;"
-      "SidResid6581CurveK4=-515;SidResid6581CurveK5=-628;"
-      "SidResid6581CurveK6=-554;SidResid6581CurveK7=69;"
-      "SidResid6581CurveK8=-207;SidResid6581DacSlope=1839;"
+     * (-33 / -28 dB re the note, healthy chips -44 or lower): now -52 dB or
+     * lower, Wizball #4 -39.4 dB (real chips -39.2). DAC saturation off, as
+     * fitted. Up to then "6581 average (16 chips)" (16 chips, error 0.065). */
+    { "6581 average (22 chips)",
+      "SidResid6581FilterCurve=0;SidResid6581FilterRange=602;"
+      "SidResid6581DacRatio=2213;SidResid6581Snake=993;"
+      "SidResid6581OpampGain=892;SidResid6581ResonanceQ=978;"
+      "SidResid6581WaveOffset=1524;SidResid6581VoiceRange=1543;"
+      "SidResid6581SummerSpread=1704;SidResid6581SummerShift=-94;"
+      "SidResid6581MixerSpread=634;"
+      "SidResid6581CurveK0=684;SidResid6581CurveK1=492;"
+      "SidResid6581CurveK2=74;SidResid6581CurveK3=-244;"
+      "SidResid6581CurveK4=-396;SidResid6581CurveK5=-436;"
+      "SidResid6581CurveK6=-538;SidResid6581CurveK7=-38;"
+      "SidResid6581CurveK8=-216;SidResid6581DacSlope=1828;"
       "SidResid6581VthOffset=1;SidResid6581DacSaturation=0" },
     /* Retired on 10 Dec 2026 (after v3.10-gsync-21): the eight profiles fitted
      * to music alone, before the test program ("6581R3", "6581R3 Spijkerhoek",

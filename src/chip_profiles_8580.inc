@@ -16,16 +16,21 @@
  * vice/out/fitwork/filtertest/sid8580 tools (lpbp8580, res8580, lab program
  * 48, score8580 on the tunes); see its FORK-CHANGES "8580 chip profiles". */
 
-    /* The default (user, 15 Dec 2026): the mean of the five chips' profile
-     * values below (cutoff 500/500/516/552/500, resonance 1000/1000/1000/770/
-     * 1100, sample level 40/41/31/33/25); switch DC the mean of the three
-     * chips where it was measured (-205/-205/0). */
-    { "8580 average (5 chips)",
-      "SidResid8580FilterCurve=514;SidResid8580Resonance=974;"
-      "SidResid8580SwitchDC=-137;SidResid8580SampleLevel=34",
-      "The average of the five recorded 8580R5s (grue's chips 15, 16 and 23, "
-      "Rixa's and Trurl's): the default. Samples played through the volume "
-      "register about 23 dB below a voice." },
+    /* The default (user, 15 Dec 2026; every recorded chip since 18 Dec
+     * 2026): the mean of the ten chips' values (chips 15, 23, 16, 20, 27,
+     * 37-41: cutoff 500/500/516/552/500/445/510/545/440/465, resonance
+     * 1000/1000/1000/770/1100/1060/1140/1110/990/1200, sample level
+     * 40/41/31/33/25/15/27/-22/29/31; chips 15 and 23 share the "5092 grue"
+     * row, their sample levels measured apart); switch DC the mean of the
+     * three chips where it was measured (15/23/16: -205/-205/0). Up to then
+     * "8580 average (5 chips)": 514/974/-137/34. Chip 39's sample level -22
+     * pulls the mean from 30 to 25. */
+    { "8580 average (10 chips)",
+      "SidResid8580FilterCurve=497;SidResid8580Resonance=1037;"
+      "SidResid8580SwitchDC=-137;SidResid8580SampleLevel=25",
+      "The average of the ten recorded 8580R5s (grue's chips 15, 16 and 23, "
+      "Rixa's and Trurl's seven): the default. Samples played through the "
+      "volume register about 19 dB below a voice." },
     /* VICE-gsync 3.10-gsync-26's default: the model fitted to chips 15/23
      * with reSIDfp's sample level. */
     { "8580 model, reSIDfp sample level",
