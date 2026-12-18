@@ -437,17 +437,22 @@
      * 0.136 -> 0.139. No tune recordings of this chip. */
     /* 11 Dec 2026: refitted with the least-squares fitter to the test v12
      * recording (all settings at once): test error 0.141 -> 0.132, Wizball clean. No tune recordings. */
+    /* 18 Dec 2026: refitted with the least-squares fitter (--hinge) to Trurl's SID TEST V13 retake
+     * (same C128 REV 9 and setup): test error 0.369 -> 0.136. The chip reads brighter than on 8 Dec
+     * (LP/HP crossing at FC 1024 6.8 kHz, was 5.8). The V13 lead test: the old profile dropped three
+     * notes an octave the real chip doesn't (-11/-17/-10 dB); the refit matches the chip's own
+     * undertone on the top note (-16, real -15 dB). Wizball burst -37.8 dB. No tune recordings. */
     { "6581R4AR 5286 Trurl",
-      "SidResid6581FilterCurve=0;SidResid6581FilterRange=762;"
-      "SidResid6581DacRatio=2120;SidResid6581Snake=944;"
-      "SidResid6581OpampGain=954;SidResid6581ResonanceQ=855;"
-      "SidResid6581WaveOffset=1455;SidResid6581VoiceRange=1461;"
-      "SidResid6581SummerSpread=1509;SidResid6581SummerShift=25;"
-      "SidResid6581MixerSpread=495;SidResid6581CurveK0=315;"
-      "SidResid6581CurveK1=-70;SidResid6581CurveK2=22;SidResid6581CurveK3=-244;"
-      "SidResid6581CurveK4=-420;SidResid6581CurveK5=-549;"
-      "SidResid6581CurveK6=-140;SidResid6581CurveK7=401;"
-      "SidResid6581CurveK8=1000;SidResid6581DacSlope=1705;"
+      "SidResid6581FilterCurve=0;SidResid6581FilterRange=684;"
+      "SidResid6581DacRatio=2120;SidResid6581Snake=936;"
+      "SidResid6581OpampGain=903;SidResid6581ResonanceQ=884;"
+      "SidResid6581WaveOffset=1149;SidResid6581VoiceRange=1997;"
+      "SidResid6581SummerSpread=1598;SidResid6581SummerShift=6;"
+      "SidResid6581MixerSpread=1002;SidResid6581CurveK0=509;"
+      "SidResid6581CurveK1=224;SidResid6581CurveK2=177;SidResid6581CurveK3=23;"
+      "SidResid6581CurveK4=-88;SidResid6581CurveK5=-84;"
+      "SidResid6581CurveK6=426;SidResid6581CurveK7=224;"
+      "SidResid6581CurveK8=95;SidResid6581DacSlope=1519;"
       "SidResid6581VthOffset=1;SidResid6581OpampLoad=300;"
       "SidResid6581DacSaturation=0" },
     /* A real MOS 6581R4AR 4486 14 105; HONG KONG HH422105 HC-30 (chip 25 of
