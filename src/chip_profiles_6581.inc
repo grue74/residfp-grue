@@ -29,23 +29,26 @@
      * 687/837/1023, stock reSIDfp at 488/638/875: stock is brighter than 15
      * of the 22 chips. Every other setting is the median of the 22 chips'
      * profiles (the SX-64 row of chip 28 left out), except two moved a little
-     * (SummerShift 6 -> -94, ResonanceQ 1022 -> 978) because the plain
+     * (SummerShift 6 -> -94, ResonanceQ 1022 -> 978/979) because the plain
      * medians dropped two lead notes of the test's music part an octave
      * (-33 / -28 dB re the note, healthy chips -44 or lower): now -52 dB or
      * lower, Wizball #4 -39.4 dB (real chips -39.2). DAC saturation off, as
-     * fitted. Up to then "6581 average (16 chips)" (16 chips, error 0.065). */
+     * fitted. Five values then moved by 1 (ResonanceQ, VoiceRange, OpampGain,
+     * K3, K8) so that none equals a chip profile's: VICE's settings-file
+     * migration tells a default from a saved value by the value. Up to then
+     * "6581 average (16 chips)" (16 chips, error 0.065). */
     { "6581 average (22 chips)",
       "SidResid6581FilterCurve=0;SidResid6581FilterRange=602;"
       "SidResid6581DacRatio=2213;SidResid6581Snake=993;"
-      "SidResid6581OpampGain=892;SidResid6581ResonanceQ=978;"
-      "SidResid6581WaveOffset=1524;SidResid6581VoiceRange=1543;"
+      "SidResid6581OpampGain=891;SidResid6581ResonanceQ=979;"
+      "SidResid6581WaveOffset=1524;SidResid6581VoiceRange=1544;"
       "SidResid6581SummerSpread=1704;SidResid6581SummerShift=-94;"
       "SidResid6581MixerSpread=634;"
       "SidResid6581CurveK0=684;SidResid6581CurveK1=492;"
-      "SidResid6581CurveK2=74;SidResid6581CurveK3=-244;"
+      "SidResid6581CurveK2=74;SidResid6581CurveK3=-243;"
       "SidResid6581CurveK4=-396;SidResid6581CurveK5=-436;"
       "SidResid6581CurveK6=-538;SidResid6581CurveK7=-38;"
-      "SidResid6581CurveK8=-216;SidResid6581DacSlope=1828;"
+      "SidResid6581CurveK8=-217;SidResid6581DacSlope=1828;"
       "SidResid6581VthOffset=1;SidResid6581DacSaturation=0" },
     /* Retired on 10 Dec 2026 (after v3.10-gsync-21): the eight profiles fitted
      * to music alone, before the test program ("6581R3", "6581R3 Spijkerhoek",

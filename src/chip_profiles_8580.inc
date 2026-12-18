@@ -24,10 +24,12 @@
      * row, their sample levels measured apart); switch DC the mean of the
      * three chips where it was measured (15/23/16: -205/-205/0). Up to then
      * "8580 average (5 chips)": 514/974/-137/34. Chip 39's sample level -22
-     * pulls the mean from 30 to 25. */
+     * pulls the mean from 30 to 25; 24 here, since 25 is chip 27's value
+     * (VICE's settings-file migration tells a default from a saved value by
+     * the value). */
     { "8580 average (10 chips)",
       "SidResid8580FilterCurve=497;SidResid8580Resonance=1037;"
-      "SidResid8580SwitchDC=-137;SidResid8580SampleLevel=25",
+      "SidResid8580SwitchDC=-137;SidResid8580SampleLevel=24",
       "The average of the ten recorded 8580R5s (grue's chips 15, 16 and 23, "
       "Rixa's and Trurl's seven): the default. Samples played through the "
       "volume register about 19 dB below a voice." },
