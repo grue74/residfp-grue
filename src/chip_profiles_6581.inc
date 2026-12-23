@@ -724,3 +724,46 @@
       "SidResid6581CurveK3=-61;SidResid6581CurveK4=-172;SidResid6581CurveK5=-229;"
       "SidResid6581CurveK6=226;SidResid6581CurveK7=-373;SidResid6581CurveK8=-1000;"
       "SidResid6581DacSaturation=0" },
+    /* A real MOS 6581R4AR 3586 S, HONG KONG HH342157 HC-30 (chip 42 of the
+     * fork's test recordings), recorded by codise in a C64E with a SIDFX (SID
+     * TEST V13, 23 Dec 2026). Dark: LP/HP crossing ~300-440 Hz up to FC 512,
+     * 3.1 kHz at FC 1024; the nearest measured chip is chip 13. Started from
+     * "6581R4AR 3488 grue", fitted with the least-squares fitter: test error
+     * 0.352 -> 0.121; Wizball clean. The chip dips on one lead note (-37 dB);
+     * the profile does not.
+     * VoiceDC is stock's: chip 13's 300 fitted worse (0.131).
+     * No tune recordings of this chip. */
+    { "6581R4AR 3586 codise",
+      "SidResid6581FilterCurve=0;SidResid6581FilterRange=631;"
+      "SidResid6581DacRatio=2120;SidResid6581DacSlope=1730;"
+      "SidResid6581VthOffset=1;SidResid6581Snake=895;SidResid6581OpampLoad=300;"
+      "SidResid6581OpampGain=916;SidResid6581ResonanceQ=852;"
+      "SidResid6581WaveOffset=1522;SidResid6581VoiceRange=1717;"
+      "SidResid6581SummerSpread=1938;SidResid6581SummerShift=8;"
+      "SidResid6581MixerSpread=1097;SidResid6581CurveK0=219;"
+      "SidResid6581CurveK1=13;SidResid6581CurveK2=-194;"
+      "SidResid6581CurveK3=-408;SidResid6581CurveK4=-619;"
+      "SidResid6581CurveK5=-822;SidResid6581CurveK6=-932;"
+      "SidResid6581CurveK7=-996;SidResid6581CurveK8=452;"
+      "SidResid6581DacSaturation=0" },
+    /* A real 6581R3 4785, PHILIPPINES IH463851 HC-30 (chip 44 of the fork's
+     * test recordings), recorded by codise in the same C64E and SIDFX as chip
+     * 42 (SID TEST V13, 23 Dec 2026). A heatsink covers its top: type and date
+     * are handwritten underneath, read by codise as 4185, by us as 4785 (chip 32,
+     * a 6581R3 4785, has the same underside code). LP/HP crossing 0.6 kHz at
+     * FC 512, 5.2 kHz at FC 1024, ~0.4 octave brighter than chip 32; the nearest
+     * measured chip is chip 4. Started from "6581 2383 grue", fitted with the
+     * least-squares fitter: test error 0.231 -> 0.119; no octave drops, as on the
+     * chip; Wizball clean. No tune recordings of this chip. */
+    { "6581R3 4785 codise",
+      "SidResid6581FilterCurve=0;SidResid6581FilterRange=559;"
+      "SidResid6581DacRatio=2263;SidResid6581DacSlope=1860;"
+      "SidResid6581VthOffset=50;SidResid6581Snake=1049;"
+      "SidResid6581OpampGain=883;SidResid6581ResonanceQ=903;"
+      "SidResid6581WaveOffset=1792;SidResid6581VoiceRange=1697;"
+      "SidResid6581SummerSpread=2000;SidResid6581SummerShift=142;"
+      "SidResid6581MixerSpread=757;SidResid6581CurveK0=471;"
+      "SidResid6581CurveK1=203;SidResid6581CurveK2=98;SidResid6581CurveK3=-162;"
+      "SidResid6581CurveK4=-299;SidResid6581CurveK5=-474;"
+      "SidResid6581CurveK6=-572;SidResid6581CurveK7=683;"
+      "SidResid6581CurveK8=-900;SidResid6581DacSaturation=0" },

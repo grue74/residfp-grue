@@ -66,8 +66,9 @@
     { "8580R5 0689 Rixa",
       "SidResid8580FilterCurve=552;SidResid8580Resonance=770;"
       "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=33",
-      "MOS 8580R5 0689 25 (Rixa's): the darkest measured 8580 filter and the "
-      "softest resonance; samples about 23 dB below a voice." },
+      "MOS 8580R5 0689 25 (Rixa's), recorded on a SIDFX: a dark filter and a "
+      "soft resonance (probably the board's); samples about 23 dB below a "
+      "voice." },
     /* Chip 27 (Trurl's), from the SID test (V12): cutoff as chips 15/23,
      * resonance 1.10 of theirs, samples -19 dB (the loudest measured). */
     { "8580R5 1489 Trurl",
@@ -118,3 +119,27 @@
       "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=31",
       "CSG 8580R5 3691 25 (Trurl's): a slightly bright filter with the "
       "strongest measured resonance; samples about 21 dB below a voice." },
+    /* Chip 43 (codise's, C64E with a SIDFX), from the SID test (V13): LP/BP
+     * cutoff as chips 15/23, Q at res 15 0.76 of chip 15's and falling with
+     * FC, samples -19.5 dB. Chip 20, also recorded on a SIDFX, has the same Q
+     * (1.91/1.43/1.28, this one 1.94/1.44/1.28 for low/mid/high FC), chip 45
+     * nearly; no 8580 recorded on another board is below 0.99, so the soft
+     * resonance is probably the SIDFX's, not the chip's. Switch DC not
+     * measured. */
+    { "8580R5 0488 codise",
+      "SidResid8580FilterCurve=506;SidResid8580Resonance=760;"
+      "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=27",
+      "MOS 8580R5 0488 25 (codise's), recorded on a SIDFX: the cutoff of the "
+      "5092s and a soft resonance (probably the board's); samples about 19 dB "
+      "below a voice." },
+    /* Chip 45 (codise's, the same C64E and SIDFX), from the SID test (V13):
+     * LP/BP cutoff ~10 % below chips 15/23 (as chip 20's), Q at res 15 0.83
+     * of chip 15's and falling with FC (the SIDFX: see chip 43; res 15 also
+     * raises its cutoff ~4 %, not modelled), samples -22.4 dB. Switch DC not
+     * measured. */
+    { "8580R5 3688 codise",
+      "SidResid8580FilterCurve=562;SidResid8580Resonance=830;"
+      "SidResid8580SwitchDC=-205;SidResid8580SampleLevel=34",
+      "MOS 8580R5 3688 25 (codise's), recorded on a SIDFX: a dark filter "
+      "like the 0689 and a soft resonance (probably the board's); samples "
+      "about 22 dB below a voice." },
