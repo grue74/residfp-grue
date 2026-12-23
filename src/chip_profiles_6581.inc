@@ -749,8 +749,8 @@
     /* A real 6581R3 4785, PHILIPPINES IH463851 HC-30 (chip 44 of the fork's
      * test recordings), recorded by codise in the same C64E and SIDFX as chip
      * 42 (SID TEST V13, 23 Dec 2026). A heatsink covers its top: type and date
-     * are handwritten underneath, read by codise as 4185, by us as 4785 (chip 32,
-     * a 6581R3 4785, has the same underside code). LP/HP crossing 0.6 kHz at
+     * are handwritten underneath (chip 32, a 6581R3 4785, has the same underside
+     * code). LP/HP crossing 0.6 kHz at
      * FC 512, 5.2 kHz at FC 1024, ~0.4 octave brighter than chip 32; the nearest
      * measured chip is chip 4. Started from "6581 2383 grue", fitted with the
      * least-squares fitter: test error 0.231 -> 0.119; no octave drops, as on the
