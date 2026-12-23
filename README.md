@@ -89,7 +89,7 @@ held. In the fork's tools the capacitors are part of a chip profile.
   output noise 12 dB lower (`setNoiseLevel` 3, the chips' own noise floor); softer
   filter-routing thumps; a little of the unrouted voices into the filter input and of
   the routed voices past the filter. Golem's tune score 4.57 -> 2.53.
-- **Per-chip 8580 settings** (fitted to ten recorded 8580R5s): `setFilter8580Resonance`
+- **Per-chip 8580 settings** (fitted to twelve recorded 8580R5s): `setFilter8580Resonance`
   (resonance strength, 1.0 = the model), `setFilter8580SwitchDC` (the DC step when a
   voice is routed into the filter; default the measured -205, 0 = upstream's click) and
   `setFilter8580SampleLevel` (a DC term proportional to the volume register: samples
@@ -118,8 +118,8 @@ held. In the fork's tools the capacitors are part of a chip profile.
 Chip profiles
 -------------
 
-The settings above are fitted per chip, and the library has the profiles: 28 for the
-6581 and 11 for the 8580 (`src/chip_profiles_6581.inc`, `src/chip_profiles_8580.inc`;
+The settings above are fitted per chip, and the library has the profiles: 30 for the
+6581 and 13 for the 8580 (`src/chip_profiles_6581.inc`, `src/chip_profiles_8580.inc`;
 vice-gsync's SID settings show the same list). Apply one with `src/ChipProfiles.h`:
 
 ```cpp
@@ -152,8 +152,8 @@ value=...>` pairs into such a string).
   For a tune whose chip isn't known but whose filter should sound darker or lighter.
 - 6581: 1283, 2383, 3284, 3384, 3484, 1185, 2185 (Grue), 0784, 3384, 3084 (Trurl), 0586 (Rixa)
 - 6581R3: 4885 (Rixa), 4885, 0686 (Grue), 4885 (Trurl; the brightest chip measured), 4785,
-  0486S (Trurl)
-- 6581R4AR: 3488 (Grue), 5286, 4486, 3789 (Trurl)
+  0486S (Trurl), 4785 (codise)
+- 6581R4AR: 3488 (Grue), 5286, 4486, 3789 (Trurl), 3586 (codise)
 - 6581 4383 (Trurl) twice, as the chip sounds very different on the two boards:
   **6581 4383 Trurl SX-64** in an SX-64 with its 2200 pF capacitors (`CAPS2200`), and
   **6581 4383 Trurl** in a C64 with the normal 470 pF.
@@ -167,7 +167,8 @@ value=...>` pairs into such a string).
   model fitted to Grue's chips 15 and 23 (the default up to v3.10-gsync-26) with stock
   reSIDfp's louder volume-register samples.
 - 8580R5: 5092, 3488 (Grue), 0689 (Rixa), 1489, 4587, 3987, 4388 (plays samples), 2187,
-  3691 (Trurl)
+  3691 (Trurl), 0488, 3688 (codise). The three recorded on a SIDFX (0689, 0488, 3688)
+  have a soft resonance, probably the board's
 
 Compare them on the [chips page](https://voidhole.com/~grue/sidtest/chips.html) and
 listen to them on the [player page](https://voidhole.com/~grue/sidtest/vsid.html).
