@@ -1,5 +1,5 @@
 /*
- * This file is part of residfp-grue (libresidfp in the VICE fork vice-gsync).
+ * This file is part of residfp-grue (libresidfp in the VICE fork vice-grue).
  *
  * Copyright 2026 Jarkko Lehti <grue74@users.noreply.github.com>
  *
@@ -31,7 +31,7 @@ namespace reSIDfp
 class SID;
 
 /**
- * Chip profiles: settings fitted to recordings of real chips (vice-gsync's
+ * Chip profiles: settings fitted to recordings of real chips (vice-grue's
  * SID settings use the same list). The rows are in chip_profiles_6581.inc and
  * chip_profiles_8580.inc, their values as "Resource=value;..." strings in VICE's
  * resource names and integer units; a value a profile doesn't name is stock
@@ -46,7 +46,7 @@ class SID;
  *
  * Apply a profile after setChipModel() and before playing. It sets every value
  * the profiles set, so switching from one profile to another leaves nothing of
- * the first one; the calls and their order are vice-gsync's residfp_init() for a
+ * the first one; the calls and their order are vice-grue's residfp_init() for a
  * chip with its own profile.
  *
  * - 6581: the filter tables are shared by every SID made with SID() (the

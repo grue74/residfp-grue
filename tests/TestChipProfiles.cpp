@@ -1,5 +1,5 @@
 /*
- * This file is part of residfp-grue (libresidfp in the VICE fork vice-gsync).
+ * This file is part of residfp-grue (libresidfp in the VICE fork vice-grue).
  *
  *  Copyright (C) 2026 Jarkko Lehti
  *

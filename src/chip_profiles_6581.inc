@@ -1,5 +1,5 @@
 /*
- * This file is part of residfp-grue (libresidfp in the VICE fork vice-gsync).
+ * This file is part of residfp-grue (libresidfp in the VICE fork vice-grue).
  *
  * Copyright 2026 Jarkko Lehti <grue74@users.noreply.github.com>
  *
@@ -12,8 +12,8 @@
 /* The 6581 chip profiles: rows of { "name", "values" }, the values as
  * "Resource=value;..." in VICE's resource names and units. A value a row
  * doesn't name is stock reSIDfp's (ChipProfiles.cpp parses them like VICE).
- * Included by ChipProfiles.cpp and by vice-gsync's sidfilterpresets.c (C):
- * keep the rows plain C. Each one is a real chip, fitted with vice-gsync's
+ * Included by ChipProfiles.cpp and by vice-grue's sidfilterpresets.c (C):
+ * keep the rows plain C. Each one is a real chip, fitted with vice-grue's
  * fit tools (vice/out/fitwork) to its recording of the frame-exact SID test
  * program; the comments say how. Stock reSIDfp itself is not a row. */
 

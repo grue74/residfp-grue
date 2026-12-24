@@ -1,5 +1,5 @@
 /*
- * This file is part of residfp-grue (libresidfp in the VICE fork vice-gsync).
+ * This file is part of residfp-grue (libresidfp in the VICE fork vice-grue).
  *
  * Copyright 2026 Jarkko Lehti <grue74@users.noreply.github.com>
  *
@@ -11,8 +11,8 @@
 
 /* The 8580 chip profiles: rows of { "name", "values", "description" }, the
  * values as "Resource=value;..." in VICE's resource names and units.
- * Included by ChipProfiles.cpp and by vice-gsync's sidfilterpresets.c (C):
- * keep the rows plain C. Fitted with vice-gsync's
+ * Included by ChipProfiles.cpp and by vice-grue's sidfilterpresets.c (C):
+ * keep the rows plain C. Fitted with vice-grue's
  * vice/out/fitwork/filtertest/sid8580 tools (lpbp8580, res8580, lab program
  * 48, score8580 on the tunes); see its FORK-CHANGES "8580 chip profiles". */
 

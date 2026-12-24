@@ -1,5 +1,5 @@
 /*
- * This file is part of residfp-grue (libresidfp in the VICE fork vice-gsync).
+ * This file is part of residfp-grue (libresidfp in the VICE fork vice-grue).
  *
  * Copyright 2026 Jarkko Lehti <grue74@users.noreply.github.com>
  *
@@ -31,7 +31,7 @@ namespace reSIDfp
 namespace
 {
 
-// The rows (plain C, shared with vice-gsync's sidfilterpresets.c)
+// The rows (plain C, shared with vice-grue's sidfilterpresets.c)
 const ChipProfile profiles6581[] = {
 #include "chip_profiles_6581.inc"
 };
@@ -119,7 +119,7 @@ S stockOf(const Field<S> (&fields)[N])
     return s;
 }
 
-// As vice-gsync's residfp_parse_profile(): stock first, then each
+// As vice-grue's residfp_parse_profile(): stock first, then each
 // "name=value" the string has, clamped; unknown names skipped
 template<typename S, std::size_t N>
 S parse(const char *values, const Field<S> (&fields)[N])
@@ -186,7 +186,7 @@ ChipSettings8580 stockSettings8580() { return stockOf(fields8580); }
 ChipSettings6581 parseChipSettings6581(const char *values) { return parse(values, fields6581); }
 ChipSettings8580 parseChipSettings8580(const char *values) { return parse(values, fields8580); }
 
-// vice-gsync's residfp_init() for a 6581 with its own profile (after
+// vice-grue's residfp_init() for a 6581 with its own profile (after
 // setChipModel() and input()), then residfp_apply_own_profile() and
 // residfp_apply_params(): the same calls in the same order
 void applyChipSettings(SID &sid, const ChipSettings6581 &s)
@@ -225,7 +225,7 @@ void applyChipSettings(SID &sid, const ChipSettings6581 &s)
     sid.setFilter6581CurveShape(shape);
 }
 
-// vice-gsync's residfp_init() for an 8580
+// vice-grue's residfp_init() for an 8580
 void applyChipSettings(SID &sid, const ChipSettings8580 &s)
 {
     sid.setFilter8580Curve(s.filterCurve / 1000.0);
