@@ -2,20 +2,20 @@ residfp-grue
 ============
 
 **libresidfp with a 6581 filter model fitted to real chips.** It is the reSIDfp of the
-VICE fork [vice-gsync](https://github.com/grue74/vice-gsync), split out with its history
+VICE fork [vice-grue](https://github.com/grue74/vice-grue) (formerly vice-gsync), split out with its history
 so that other programs can use it.
 
 - Base: upstream [libresidfp](https://github.com/libsidplayfp/libresidfp) git head
   (1.3.0a), plus about 1,800 lines of changes. Upstream's own README is
   [README.libresidfp.md](README.libresidfp.md).
-- Used by vice-gsync ("reSIDfp-grue" in its SID settings) and by
+- Used by vice-grue ("reSIDfp-grue" in its SID settings) and by
   [flipSID](https://gitlab.com/dahliazone/c64/flipsid) (its fourth engine).
 - The full story, with the measurements, scores and listening samples, is on the
   **[SID chip test site](https://voidhole.com/~grue/sidtest/)**. This page is the short
   version.
 - The 6581 work is in use; **the 8580 work is in progress**.
 
-Changes are made in vice-gsync first (`vice/src/lib/libresidfp`) and brought over here.
+Changes are made in vice-grue first (`vice/src/lib/libresidfp`) and brought over here.
 Each commit message names the fork commit it came from.
 
 
@@ -71,7 +71,7 @@ has the leak measurements.
 The board's filter capacitors: upstream's `set6581caps(CAPS2200)` (the 2200 pF that
 Commodore fitted in the **SX-64**; a C64 has 470 pF) works together with all of the
 above. Measured on a 6581 recorded in an SX-64 with its original capacitors: the
-lowpass floor sits where 470 pF fits rendered with `CAPS2200` put it, and vice-gsync's
+lowpass floor sits where 470 pF fits rendered with `CAPS2200` put it, and vice-grue's
 profile "6581 4383 Trurl SX-64" (v3.10-gsync-28) is that chip fitted with `CAPS2200`
 held. In the fork's tools the capacitors are part of a chip profile.
 
@@ -120,7 +120,7 @@ Chip profiles
 
 The settings above are fitted per chip, and the library has the profiles: 30 for the
 6581 and 13 for the 8580 (`src/chip_profiles_6581.inc`, `src/chip_profiles_8580.inc`;
-vice-gsync's SID settings show the same list). Apply one with `src/ChipProfiles.h`:
+vice-grue's SID settings show the same list). Apply one with `src/ChipProfiles.h`:
 
 ```cpp
 reSIDfp::SID sid(true);   // its own 6581 filter tables
@@ -128,11 +128,11 @@ sid.setChipModel(reSIDfp::MOS6581);
 reSIDfp::applyChipProfile(sid, "6581R4AR 3488 grue");   // false if no such profile
 ```
 
-It makes the calls vice-gsync makes for a chip with its own profile, in the same order,
+It makes the calls vice-grue makes for a chip with its own profile, in the same order,
 so the sound is VICE's. Settings a profile doesn't name are stock reSIDfp's, so switching
 profiles leaves nothing of the previous one. `chipProfileCount()` / `chipProfile()` list
 them, and `parseChipSettings6581()` reads a `Resource=value;...` string the way VICE
-does (a profile file exported from vice-gsync is XML: join its `<setting resource=...
+does (a profile file exported from vice-grue is XML: join its `<setting resource=...
 value=...>` pairs into such a string).
 
 - A 6581 made with `SID()` shares the filter tables with every other such 6581, so a
